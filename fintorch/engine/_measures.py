@@ -50,6 +50,8 @@ class Measures:
 
     @property
     def days(self) -> float:
+        if not self.positions:
+            return 0.0
         first_entry_timestamp = self.positions[0].entry_timestamp
         last_exit_timestamp = (
             self.positions[-1].exit_timestamp or self.positions[-1].current_timestamp
@@ -109,7 +111,11 @@ class Measures:
 
     @property
     def profit_factor(self) -> float:
-        return np.round(self.gross_profit / self.gross_loss, 2)
+        return (
+            np.round(self.gross_profit / self.gross_loss, 2)
+            if self.gross_loss
+            else (np.inf if self.gross_profit else np.nan)
+        )
 
     @property
     def maximum_run_up(self) -> float:
@@ -187,12 +193,18 @@ class Measures:
 
     @property
     def sharpe_ratio(self) -> float:
+        if len(self.positions) < 2:
+            return np.nan
         mean_rfp = self.risk_free_percentage / len(self.positions)
         mean_fp = self.fee_percentage * 2
         mean_pp = self.profit_percentages.mean()
         numerator = mean_pp - mean_rfp - mean_fp
         denominator = self.profit_percentages.std(ddof=1)
-        ratio = np.round(numerator / denominator * np.sqrt(365), 2)
+        ratio = (
+            np.round(numerator / denominator * np.sqrt(365), 2)
+            if denominator > 0
+            else np.nan
+        )
 
         return ratio
 
@@ -200,12 +212,18 @@ class Measures:
     def sortino_ratio(self) -> float:
         neg_pp = self.profit_percentages[self.profit_percentages < 0]
 
+        if len(self.positions) < 2:
+            return np.nan
         mean_rfp = self.risk_free_percentage / len(self.positions)
         mean_fp = self.fee_percentage * 2
         mean_pp = self.profit_percentages.mean()
         numerator = mean_pp - mean_rfp - mean_fp
         denominator = neg_pp.std(ddof=1)
-        ratio = np.round(numerator / denominator * np.sqrt(365), 2)
+        ratio = (
+            np.round(numerator / denominator * np.sqrt(365), 2)
+            if denominator > 0
+            else np.nan
+        )
 
         return ratio
 
@@ -223,6 +241,8 @@ class Measures:
 
     @property
     def winning_ratio(self) -> float:
+        if not self.number_of_total_trades:
+            return np.nan
         return np.round(
             self.number_of_winning_trades / self.number_of_total_trades * 100, 2
         )
