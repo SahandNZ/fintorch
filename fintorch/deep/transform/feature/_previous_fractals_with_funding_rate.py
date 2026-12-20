@@ -32,8 +32,9 @@ class PreviousFractalsWithFundingRateFeatureTransform(FeatureTransform):
 
         # merge dataframes
         df = candles_df.copy()
-        df["rate"] = funding_rates_df["rate"]
-        df["rate"] = df.rate.bfill()
+        df["rate"] = (
+            funding_rates_df["rate"].sort_index().reindex(df.index, method="ffill")
+        )
 
         # backward cropping feature dataframe with timestamp and sequence length
         df = df[df.index < timestamp].iloc[-self.look_back :]
@@ -42,7 +43,7 @@ class PreviousFractalsWithFundingRateFeatureTransform(FeatureTransform):
         fdf = fdf[self.features]
 
         if self.dim_sequence != len(fdf):
-            return np.array((self.dim_sequence, self.dim_feature))
+            return np.full((self.dim_sequence, self.dim_feature), np.nan)
 
         ndf = self.normalize_df(df=fdf)
         sf = ndf.to_numpy()
