@@ -14,3 +14,13 @@
 
 # jupyter lab
 **/.ipynb_checkpoints/
+
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.egg-info/
+.env
+.env.*

@@ -1,0 +1,3 @@
+# Contributing
+
+Use Python 3.11 in an isolated environment. Install with `python -m pip install -e .` and install pytest, pytest-cov, Ruff and build for development. Run `ruff check fintorch tests examples/getting_started`, `ruff format --check fintorch tests examples/getting_started` and `python -m pytest --cov=fintorch --cov-branch` before committing. Keep financial behavior changes separate from formatting. Use synthetic data and mocked transports for tests. Keep credentials, local datasets and model caches out of Git. Ownership and redistribution authorization need confirmation before external publication.
