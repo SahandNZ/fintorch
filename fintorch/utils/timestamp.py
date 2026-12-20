@@ -1,5 +1,5 @@
 import math
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Union
 
 from fintorch.enum import TimeFrame
@@ -10,7 +10,10 @@ def to_datetime(date: Union[str, datetime]) -> datetime:
 
 
 def to_timestamp(date: Union[str, datetime]) -> int:
-    return int(to_datetime(date=date).timestamp())
+    value = to_datetime(date=date)
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return int(value.timestamp())
 
 
 def floor_timestamp(timestamp: int, time_frame: TimeFrame) -> int:
@@ -38,6 +41,11 @@ def create_timestamp_chunks(
         divisions_count: int
 ) -> List[List[int]]:
     timestamps = create_timestamps(start_date=start_date, stop_date=stop_date, time_frame=time_frame)
+
+    if divisions_count <= 0:
+        raise ValueError("divisions_count must be positive")
+    if not timestamps:
+        return []
 
     # create divisions
     divisions = []
