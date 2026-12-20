@@ -1,0 +1,16 @@
+# Modernization progress
+
+Baseline: master at `799f469`, clean working tree, version 0.3.4, 235 Python files, 31 notebooks, 835 commits, no tags. Flat package layout and Poetry retained to preserve imports. README empty; no tracked tests or CI. No AGENTS.md found in repository.
+
+## Implementation sequence
+
+1. Establish isolated Python 3.11 installation and characterization tests.
+2. Address timestamp, temporal split, network and accounting defects with regression tests.
+3. Validate packaging, linting, examples and CI configuration.
+4. Document architecture, limitations, security and attribution; organize research artifacts.
+
+## Status
+
+- Baseline installation attempt started in `/tmp/fintorch-modernization-venv`.
+- Remaining: complete module-by-module review, test coverage, benchmarks, history scanning, builds and example validation.
+- Ownership and distribution authorization remain unresolved. Preserve Finbright metadata and existing research.
