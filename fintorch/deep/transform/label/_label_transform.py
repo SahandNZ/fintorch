@@ -25,10 +25,10 @@ class LabelTransform(Transform, ABC):
             look_ahead: int,
             look_back: int,
             classes: List[str],
-            data_loader_kwargs: Dict[str, Any],
-            optimizer_kwargs: Dict[str, Any],
-            lr_scheduler_kwargs: Dict[str, Any],
-            trainer_kwargs: Dict[str, Any],
+            data_loader_kwargs: Dict[str, Any] = None,
+            optimizer_kwargs: Dict[str, Any] = None,
+            lr_scheduler_kwargs: Dict[str, Any] = None,
+            trainer_kwargs: Dict[str, Any] = None,
     ):
         super().__init__(
             name=name,
@@ -43,10 +43,10 @@ class LabelTransform(Transform, ABC):
         )
         
         self.__classes: List[str] = classes
-        self.__data_loader_kwargs: Dict[str, Any] = data_loader_kwargs
-        self.__optimizer_kwargs: Dict[str, Any] = optimizer_kwargs
-        self.__lr_scheduler_kwargs: Dict[str, Any] = lr_scheduler_kwargs
-        self.__trainer_kwargs: Dict[str, Any] = trainer_kwargs
+        self.__data_loader_kwargs: Dict[str, Any] = dict(data_loader_kwargs or {})
+        self.__optimizer_kwargs: Dict[str, Any] = dict(optimizer_kwargs or {})
+        self.__lr_scheduler_kwargs: Dict[str, Any] = dict(lr_scheduler_kwargs or {})
+        self.__trainer_kwargs: Dict[str, Any] = dict(trainer_kwargs or {})
         
         self.__df: Union[pd.DataFrame, None] = None
 

@@ -114,7 +114,6 @@ class Trainer:
         model.to(self.device)
         model.reset()
         
-        print(self.device)
 
         with self.optimizer, self.lr_scheduler:
             # reset model and optimizer and lr scheduler
@@ -131,19 +130,22 @@ class Trainer:
                     yield
                 for _ in self.__epoch_val_step(dataset, model, fold, epoch):
                     yield
-                for _ in self.__epoch_test_step(dataset, model, fold, epoch):
-                    yield
                     
                 # set it as a completed epoch
                 epoch.completed = True
 
                 # set usefull model state dicts
-                if fold.best_train_epoch == epoch or fold.best_val_epoch == epoch or fold.best_test_epoch == epoch:
+                if fold.best_train_epoch == epoch or fold.best_val_epoch == epoch:
                     epoch.model_state_dict = {k: v.cpu() for k, v in copy.deepcopy(model.state_dict()).items()}
+
+        # Evaluate the validation-selected checkpoint once on held-out data.
+        selected = fold.best_val_epoch
+        model.load_state_dict(selected.model_state_dict)
+        yield from self.__epoch_test_step(dataset, model, fold, selected)
 
         # remove useless model state dict
         for epoch in fold.epochs:
-            if fold.best_train_epoch != epoch and fold.best_val_epoch != epoch and fold.best_test_epoch != epoch:
+            if fold.best_train_epoch != epoch and fold.best_val_epoch != epoch:
                 epoch.model_state_dict = {}
 
         # move model back to cpu
@@ -223,6 +225,7 @@ class Trainer:
         if optimize:
             model.train()
 
+            self.optimizer.zero_grad()
             # forward prop
             if self.half_precision:
                 with torch.autocast(device_type=self.device_type, dtype=self.dtype):

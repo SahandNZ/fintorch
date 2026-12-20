@@ -107,7 +107,7 @@ class Fold:
 
     @property
     def best_test_epoch(self) -> Epoch:
-        return self.__get_best_epoch(mode="test")
+        return self.best_val_epoch
 
     @property
     def best_model_state_dict(self) -> Dict:

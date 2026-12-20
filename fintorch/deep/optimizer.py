@@ -16,8 +16,8 @@ class Optimizer(ABC):
 
         # static hash calculations
         sorted_kwargs = {k: v for k, v in sorted(self.__kwargs.items(), key=lambda item: item[0])}
-        lr = abs(int(math.log10(sorted_kwargs.pop("lr"))))
-        weight_decay = abs(int(math.log10(sorted_kwargs.pop("weight_decay"))))
+        lr = str(sorted_kwargs.pop("lr"))
+        weight_decay = str(sorted_kwargs.pop("weight_decay", 0))
         self.__static_hash: int = static_list_hash(
             [
                 self.__torch_optimizer_type.__name__,
