@@ -1,14 +1,15 @@
+import os
 import json
 import requests
 from datetime import datetime
 from fintorch.utils.timestamp import to_timestamp
 
 def main():
-    default_params = {"api_key": "95b6d160-831b-4155-befe-73f6cb9a3836"}
+    default_params = {"api_key": os.environ["COINALYZE_API_KEY"]}
     
     url = "https://api.coinalyze.net/v1/exchanges"
     params = default_params.copy()
-    response = requests.get(url=url, params=params)
+    response = requests.get(url=url, params=params, timeout=(5, 30))
     results = json.loads(response.text)
     # print()
     # print("=" * 32)
@@ -18,7 +19,7 @@ def main():
             
     url = "https://api.coinalyze.net/v1/future-markets"
     params = default_params.copy()
-    response = requests.get(url=url, params=params)
+    response = requests.get(url=url, params=params, timeout=(5, 30))
     results = json.loads(response.text)
     # print()
     # print("=" * 32)
@@ -33,7 +34,7 @@ def main():
     params["interval"] = "daily"
     params["from"] = int(to_timestamp(date="2021-01-01"))
     params["to"] = int(to_timestamp(date="2021-01-30"))
-    response = requests.get(url=url, params=params)
+    response = requests.get(url=url, params=params, timeout=(5, 30))
     results = json.loads(response.text)
     print(results)
     result = results[0]
