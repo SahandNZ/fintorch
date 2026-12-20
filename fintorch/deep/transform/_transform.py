@@ -168,7 +168,7 @@ class Transform(Component):
             sf = self.timestamp_to_sf.get(shifted_timestamp, default_nan_sf)
             sf_values.append(sf)
 
-        sf_values = np.array(sf_values)
+        sf_values = np.array(sf_values).reshape(-1, self.dim_sequence, self.dim_feature)
 
         return sf_values
 
@@ -204,7 +204,9 @@ class Transform(Component):
         start_timestamp = self.get_start_timestamp(dc=dc)
         stop_timestamp = self.get_stop_timestamp(dc=dc)
         is_timestamp_valid = start_timestamp <= timestamp <= stop_timestamp
-        is_value_valid = not np.isnan(sf).max()
+        is_value_valid = (
+            sf.shape == (self.dim_sequence, self.dim_feature) and np.isfinite(sf).all()
+        )
         is_valid = is_timestamp_valid and is_value_valid
 
         return is_valid

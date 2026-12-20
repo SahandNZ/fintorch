@@ -101,7 +101,15 @@ class LabelTransform(Transform, ABC):
             return np.zeros((self.dim_sequence, self.dim_feature)) * np.nan
 
         # one hot encoding
-        label = ldf.label.to_numpy().astype(int)
+        values = ldf.label.to_numpy()
+        if (
+            not np.isfinite(values).all()
+            or not np.equal(values, values.astype(int)).all()
+            or (values < 0).any()
+            or (values >= self.dim_feature).any()
+        ):
+            return np.full((self.dim_sequence, self.dim_feature), np.nan)
+        label = values.astype(int)
         sf = np.zeros((self.dim_sequence, self.dim_feature))
         sf[range(self.dim_sequence), label] = 1
 

@@ -30,3 +30,8 @@ def test_features_ignore_future_and_handle_short_history():
     dc.get_candles_df.return_value = candles.iloc[::-1]
     with pytest.raises(ValueError):
         feature._transform_dc_to_sf(dc, 180)
+
+
+def test_empty_cached_features_have_declared_shape():
+    feature = IdentityFeature()
+    assert feature.load_sf([]).shape == (0, 3, 1)

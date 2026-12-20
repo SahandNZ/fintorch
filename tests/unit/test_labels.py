@@ -14,3 +14,10 @@ def test_exact_label_alignment():
         label._transform_df_to_sf(labels, 0), [[0, 1], [1, 0]]
     )
     assert np.isnan(label._transform_df_to_sf(labels, 60)).all()
+
+
+def test_invalid_class_does_not_index_from_end():
+    label = UpDownLabelTransform("TEST", TimeFrame.MIN1, 1)
+    assert np.isnan(
+        label._transform_df_to_sf(pd.DataFrame({"label": [-1]}, index=[0]), 0)
+    ).all()
