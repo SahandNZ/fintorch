@@ -7,7 +7,12 @@ from fintorch.search.search import Search
 
 
 class GridSearch(Search):
-    def __init__(self, parameters: List[SearchParameter], objective_function: Callable, maximize: bool = True):
+    def __init__(
+        self,
+        parameters: List[SearchParameter],
+        objective_function: Callable,
+        maximize: bool = True,
+    ):
         super().__init__(parameters, objective_function, maximize)
 
     def _input_generator(self) -> List[Dict[str, Any]]:

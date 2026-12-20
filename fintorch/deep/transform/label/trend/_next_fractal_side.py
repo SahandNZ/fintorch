@@ -8,7 +8,9 @@ from .....utils.preprocess import add_fractals
 
 
 class NextFractalSideLabelTransform(LabelTransform):
-    def __init__(self, symbol: str, time_frame: TimeFrame, dim_sequence: int, length: int = 21) -> None:
+    def __init__(
+        self, symbol: str, time_frame: TimeFrame, dim_sequence: int, length: int = 21
+    ) -> None:
         super().__init__(
             name="Next Fractal Side",
             short_name="N-Fractal-Side",
@@ -18,7 +20,7 @@ class NextFractalSideLabelTransform(LabelTransform):
             dim_sequence=dim_sequence,
             look_ahead=length * 2,
             look_back=length * 2,
-            classes=["UP", "DOWN"]
+            classes=["UP", "DOWN"],
         )
 
         self.__length: int = length

@@ -10,16 +10,15 @@ from ._model import SFModel
 
 class SFFeedForward(SFModel):
     def __init__(
-            self,
-            dropout: float,
-            batch_norm: bool,
-            activation_fn: nn.Module,
-
-            dim_input_sequence: int,
-            dim_input_feature: int,
-            dim_output_sequence: int,
-            dim_output_feature: int,
-            num_hidden_layers: int,
+        self,
+        dropout: float,
+        batch_norm: bool,
+        activation_fn: nn.Module,
+        dim_input_sequence: int,
+        dim_input_feature: int,
+        dim_output_sequence: int,
+        dim_output_feature: int,
+        num_hidden_layers: int,
     ):
         super().__init__(
             name="SF Feed Forward",
@@ -27,22 +26,22 @@ class SFFeedForward(SFModel):
             dropout=dropout,
             batch_norm=batch_norm,
             activation_fn=activation_fn,
-
             dim_input_sequence=dim_input_sequence,
             dim_input_feature=dim_input_feature,
             dim_output_sequence=dim_output_sequence,
             dim_output_feature=dim_output_feature,
-
             num_hidden_layers=num_hidden_layers,
         )
 
         input_layer = self.dim_input_sequence * self.dim_input_feature
         output_layer = self.dim_output_sequence * self.dim_output_feature
-        
+
         # powers = np.linspace(math.log2(input_layer), math.log2(output_layer), self.num_hidden_layers + 2)
         # self.__layers = [input_layer] + [2 ** round(p) for p in powers[1:-1]] + [output_layer]
-        
-        self.__layers = [input_layer] + [input_layer] * self.num_hidden_layers + [output_layer]
+
+        self.__layers = (
+            [input_layer] + [input_layer] * self.num_hidden_layers + [output_layer]
+        )
 
         modules = [nn.Flatten()]
         for index in range(len(self.layers) - 2):

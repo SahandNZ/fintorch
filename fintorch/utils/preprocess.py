@@ -2,14 +2,18 @@ import numpy as np
 import pandas as pd
 
 
-def add_heikin_ashi(df: pd.DataFrame, price_precision: int = None, inplace: bool = False) -> pd.DataFrame:
+def add_heikin_ashi(
+    df: pd.DataFrame, price_precision: int = None, inplace: bool = False
+) -> pd.DataFrame:
     if not inplace:
         df = df.copy()
 
     ha_close_values = df[["open", "high", "low", "close"]].mean(axis=1).to_list()
     ha_open_values = [(df.open.iloc[0] + df.close.iloc[0]) / 2]
     for index in range(1, len(df)):
-        ha_open_values.append((ha_open_values[index - 1] + ha_close_values[index - 1]) / 2)
+        ha_open_values.append(
+            (ha_open_values[index - 1] + ha_close_values[index - 1]) / 2
+        )
 
     df["ha-close"] = ha_close_values
     df["ha-open"] = ha_open_values
@@ -74,7 +78,9 @@ def fft(array: np.array, muting_percentage: int) -> np.array:
     return clean_f
 
 
-def remove_noise_fft(df: pd.DataFrame, muting_percentage: int, inplace: bool = False) -> pd.DataFrame:
+def remove_noise_fft(
+    df: pd.DataFrame, muting_percentage: int, inplace: bool = False
+) -> pd.DataFrame:
     if not inplace:
         df = df.copy()
 

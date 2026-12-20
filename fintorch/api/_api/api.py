@@ -5,7 +5,13 @@ from .market import MarketEndPoints
 
 
 class API(ABC):
-    def __init__(self, name: str, account: AccountEndPoints, spot: MarketEndPoints, future: MarketEndPoints) -> None:
+    def __init__(
+        self,
+        name: str,
+        account: AccountEndPoints,
+        spot: MarketEndPoints,
+        future: MarketEndPoints,
+    ) -> None:
         self.__name: str = name
         self.__account: AccountEndPoints = account
         self.__spot: MarketEndPoints = spot

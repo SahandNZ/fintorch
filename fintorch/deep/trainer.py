@@ -19,16 +19,16 @@ from ..utils.hash import static_list_hash
 
 class Trainer:
     def __init__(
-            self,
-            data_loader: DataLoader,
-            criterion: Criterion,
-            optimizer: Optimizer,
-            lr_scheduler: LrScheduler,
-            epochs_count: int,
-            shuffle: bool,
-            auto_cuda: bool,
-            half_precision: bool,
-            gradient_clipping_threshold: float,
+        self,
+        data_loader: DataLoader,
+        criterion: Criterion,
+        optimizer: Optimizer,
+        lr_scheduler: LrScheduler,
+        epochs_count: int,
+        shuffle: bool,
+        auto_cuda: bool,
+        half_precision: bool,
+        gradient_clipping_threshold: float,
     ) -> None:
         self.__data_loader: DataLoader = data_loader
         self.__criterion: Criterion = criterion
@@ -41,15 +41,19 @@ class Trainer:
         self.__half_precision: bool = half_precision
         self.__gradient_clipping_threshold: float = gradient_clipping_threshold
 
-        self.__static_hash: int = static_list_hash([
-            self.epochs_count,
-            self.data_loader.static_hash,
-            self.criterion.static_hash,
-            self.optimizer.static_hash,
-            self.lr_scheduler.static_hash,
-            self.shuffle,
-            self.gradient_clipping_threshold if self.gradient_clipping_threshold is not None else 1
-        ])
+        self.__static_hash: int = static_list_hash(
+            [
+                self.epochs_count,
+                self.data_loader.static_hash,
+                self.criterion.static_hash,
+                self.optimizer.static_hash,
+                self.lr_scheduler.static_hash,
+                self.shuffle,
+                self.gradient_clipping_threshold
+                if self.gradient_clipping_threshold is not None
+                else 1,
+            ]
+        )
 
     @property
     def epochs_count(self) -> int:
@@ -92,7 +96,7 @@ class Trainer:
         if self.auto_cuda and not torch.cuda.is_available():
             warnings.warn("Cuda device is not available while auto_cuda is True.")
 
-        return 'cuda' if self.auto_cuda and torch.cuda.is_available() else 'cpu'
+        return "cuda" if self.auto_cuda and torch.cuda.is_available() else "cpu"
 
     @property
     def device(self) -> torch.device:
@@ -101,7 +105,7 @@ class Trainer:
     @property
     def dtype(self) -> torch.dtype:
         if self.half_precision:
-            return torch.float16 if 'cuda' == self.device_type else torch.bfloat16
+            return torch.float16 if "cuda" == self.device_type else torch.bfloat16
         else:
             return torch.float32
 
@@ -109,11 +113,12 @@ class Trainer:
     def static_hash(self) -> int:
         return self.__static_hash
 
-    def optimize_fold(self, dataset: Dataset, model: Model, fold: Fold) -> Generator[None, None, None]:
+    def optimize_fold(
+        self, dataset: Dataset, model: Model, fold: Fold
+    ) -> Generator[None, None, None]:
         # move model to cuda device if it's available and prepare it for training
         model.to(self.device)
         model.reset()
-        
 
         with self.optimizer, self.lr_scheduler:
             # reset model and optimizer and lr scheduler
@@ -130,13 +135,15 @@ class Trainer:
                     yield
                 for _ in self.__epoch_val_step(dataset, model, fold, epoch):
                     yield
-                    
+
                 # set it as a completed epoch
                 epoch.completed = True
 
                 # set usefull model state dicts
                 if fold.best_train_epoch == epoch or fold.best_val_epoch == epoch:
-                    epoch.model_state_dict = {k: v.cpu() for k, v in copy.deepcopy(model.state_dict()).items()}
+                    epoch.model_state_dict = {
+                        k: v.cpu() for k, v in copy.deepcopy(model.state_dict()).items()
+                    }
 
         # Evaluate the validation-selected checkpoint once on held-out data.
         selected = fold.best_val_epoch
@@ -156,28 +163,37 @@ class Trainer:
         gc.collect()
         torch.cuda.empty_cache()
 
-
-    def __epoch_train_step(self, dataset: Dataset, model: Model, fold: Fold, epoch: Epoch) -> Generator:
+    def __epoch_train_step(
+        self, dataset: Dataset, model: Model, fold: Fold, epoch: Epoch
+    ) -> Generator:
         generator = self.___batched_common_step(dataset, model, fold, epoch, "train")
         for _ in generator:
             yield
 
-    def __epoch_val_step(self, dataset: Dataset, model: Model, fold: Fold, epoch: Epoch) -> Generator:
+    def __epoch_val_step(
+        self, dataset: Dataset, model: Model, fold: Fold, epoch: Epoch
+    ) -> Generator:
         generator = self.___batched_common_step(dataset, model, fold, epoch, "val")
         for _ in generator:
             yield
 
-    def __epoch_test_step(self, dataset: Dataset, model: Model, fold: Fold, epoch: Epoch) -> Generator:
+    def __epoch_test_step(
+        self, dataset: Dataset, model: Model, fold: Fold, epoch: Epoch
+    ) -> Generator:
         generator = self.___batched_common_step(dataset, model, fold, epoch, "test")
         for _ in generator:
             yield
 
-    def ___batched_common_step(self, dataset: Dataset, model: Model, fold: Fold, epoch: Epoch, mode: str) -> Generator:
+    def ___batched_common_step(
+        self, dataset: Dataset, model: Model, fold: Fold, epoch: Epoch, mode: str
+    ) -> Generator:
         optimize = "train" == mode
         shuffle = self.shuffle and optimize
         drop_nan = "test" == mode or "val" == mode
         timestamps = getattr(fold, f"{mode}_timestamps")
-        iterator = self.data_loader(dataset=dataset, timestamps=timestamps, drop_nan=drop_nan, shuffle=shuffle)
+        iterator = self.data_loader(
+            dataset=dataset, timestamps=timestamps, drop_nan=drop_nan, shuffle=shuffle
+        )
         setattr(epoch, f"{mode}_batch_count", self.data_loader.batch_count)
 
         try:
@@ -195,18 +211,34 @@ class Trainer:
                     continue
 
                 # calculate metrics
-                batch_loss, batch_y_hat = self.___common_step(model, batch_x, batch_y, weight, optimize)
+                batch_loss, batch_y_hat = self.___common_step(
+                    model, batch_x, batch_y, weight, optimize
+                )
                 batch_actual = torch.argmax(batch_y, dim=-1)
                 batch_prediction = torch.argmax(batch_y_hat.detach(), dim=-1)
-                batch_accuracy = (batch_actual == batch_prediction).sum() / len(batch_actual) * 100
+                batch_accuracy = (
+                    (batch_actual == batch_prediction).sum() / len(batch_actual) * 100
+                )
 
                 getattr(epoch, f"{mode}_batch_times").append(time.time() - start_time)
-                getattr(epoch, f"{mode}_batch_losses").append(batch_loss.detach().cpu().item())
-                getattr(epoch, f"{mode}_batch_accuracies").append(batch_accuracy.detach().cpu().item())
+                getattr(epoch, f"{mode}_batch_losses").append(
+                    batch_loss.detach().cpu().item()
+                )
+                getattr(epoch, f"{mode}_batch_accuracies").append(
+                    batch_accuracy.detach().cpu().item()
+                )
                 yield
 
                 # clean up memory
-                del batch_x, batch_y, batch_loss, batch_y_hat, batch_actual, batch_prediction, batch_accuracy
+                del (
+                    batch_x,
+                    batch_y,
+                    batch_loss,
+                    batch_y_hat,
+                    batch_actual,
+                    batch_prediction,
+                    batch_accuracy,
+                )
 
                 start_time = time.time()
 
@@ -220,7 +252,7 @@ class Trainer:
         x: torch.Tensor,
         y: torch.Tensor,
         weight: torch.Tensor,
-        optimize: bool
+        optimize: bool,
     ) -> Tuple[torch.Tensor, torch.Tensor]:
         if optimize:
             model.train()
@@ -239,7 +271,9 @@ class Trainer:
             loss.backward()
 
             if self.gradient_clipping_threshold is not None:
-                torch.nn.utils.clip_grad_norm_(model.parameters(), self.gradient_clipping_threshold)
+                torch.nn.utils.clip_grad_norm_(
+                    model.parameters(), self.gradient_clipping_threshold
+                )
 
             self.optimizer.step()
             self.optimizer.zero_grad()

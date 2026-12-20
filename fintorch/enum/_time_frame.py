@@ -51,7 +51,9 @@ class TimeFrame(float, Enum):
         week = day // 7
 
         if second < 0:
-            return f"{int(self.value * 1000)} Milli-Second" + ("s" if 1 < self.value else "")
+            return f"{int(self.value * 1000)} Milli-Second" + (
+                "s" if 1 < self.value else ""
+            )
         elif second < 60:
             return f"{int(second)} Second" + ("s" if 1 < second else "")
         elif minute < 60:

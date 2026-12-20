@@ -7,7 +7,9 @@ from ....utils.preprocess import remove_price_dependency
 
 
 class TechnicalTrendIndicatorsFeatureTransform(FeatureTransform):
-    def __init__(self, symbol: str, time_frame: TimeFrame, dim_sequence: int, backward: int = 10):
+    def __init__(
+        self, symbol: str, time_frame: TimeFrame, dim_sequence: int, backward: int = 10
+    ):
         super().__init__(
             name="Technical Trend Indicators Feature Transform",
             short_name="TIND",
@@ -26,7 +28,9 @@ class TechnicalTrendIndicatorsFeatureTransform(FeatureTransform):
     def transform_df(self, df: pd.DataFrame) -> pd.DataFrame:
         df = remove_price_dependency(df=df)
 
-        df["adx"] = ta.trend.adx(df.high, df.low, df.close, window=self.backward, fillna=True)
+        df["adx"] = ta.trend.adx(
+            df.high, df.low, df.close, window=self.backward, fillna=True
+        )
         df["dpo"] = ta.trend.dpo(df.close, window=self.backward, fillna=True)
         df["stc"] = ta.trend.stc(df.close, fillna=True)
         df["kst"] = ta.trend.kst(df.close, fillna=True)

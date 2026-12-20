@@ -6,19 +6,17 @@ from ._model import SFModel
 
 class SFGRU(SFModel):
     def __init__(
-            self,
-            dropout: float,
-            batch_norm: bool,
-            activation_fn: nn.Module,
-
-            dim_input_sequence: int,
-            dim_input_feature: int,
-            dim_output_sequence: int,
-            dim_output_feature: int,
-
-            num_hidden_layers: int,
-            dim_hidden: int = 16,
-            num_layers: int = 1
+        self,
+        dropout: float,
+        batch_norm: bool,
+        activation_fn: nn.Module,
+        dim_input_sequence: int,
+        dim_input_feature: int,
+        dim_output_sequence: int,
+        dim_output_feature: int,
+        num_hidden_layers: int,
+        dim_hidden: int = 16,
+        num_layers: int = 1,
     ):
         super().__init__(
             name="SF Gated Recurrent Unit",
@@ -26,12 +24,10 @@ class SFGRU(SFModel):
             dropout=dropout,
             batch_norm=batch_norm,
             activation_fn=activation_fn,
-
             dim_input_sequence=dim_input_sequence,
             dim_input_feature=dim_input_feature,
             dim_output_sequence=dim_output_sequence,
             dim_output_feature=dim_output_feature,
-
             num_hidden_layers=num_hidden_layers,
         )
 
@@ -47,12 +43,10 @@ class SFGRU(SFModel):
             dropout=dropout,
             batch_norm=batch_norm,
             activation_fn=activation_fn,
-
             dim_input_sequence=dim_input_sequence,
             dim_input_feature=dim_hidden,
             dim_output_sequence=dim_output_sequence,
             dim_output_feature=dim_output_feature,
-
             num_hidden_layers=num_hidden_layers,
         )
 

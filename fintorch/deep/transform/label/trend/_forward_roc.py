@@ -7,7 +7,9 @@ from .....enum import TimeFrame
 
 
 class ForwardRocLabelTransform(LabelTransform):
-    def __init__(self, symbol: str, time_frame: TimeFrame, dim_sequence: int, forward: int = 10) -> None:
+    def __init__(
+        self, symbol: str, time_frame: TimeFrame, dim_sequence: int, forward: int = 10
+    ) -> None:
         super().__init__(
             name="Forward Rate Of Change",
             short_name="F-ROC",
@@ -17,7 +19,7 @@ class ForwardRocLabelTransform(LabelTransform):
             dim_sequence=dim_sequence,
             look_ahead=forward,
             look_back=0,
-            classes=["UP", "DOWN"]
+            classes=["UP", "DOWN"],
         )
 
         self.__forward: int = forward

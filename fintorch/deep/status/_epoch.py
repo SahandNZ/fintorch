@@ -42,7 +42,9 @@ class Epoch:
 
     @property
     def train_total_time(self) -> float:
-        return np.round(np.array(self.train_batch_times).mean() * self.train_batch_count, 2)
+        return np.round(
+            np.array(self.train_batch_times).mean() * self.train_batch_count, 2
+        )
 
     @property
     def train_remaining_time(self) -> float:
@@ -82,7 +84,9 @@ class Epoch:
 
     @property
     def test_total_time(self) -> float:
-        return np.round(np.array(self.test_batch_times).mean() * self.test_batch_count, 2)
+        return np.round(
+            np.array(self.test_batch_times).mean() * self.test_batch_count, 2
+        )
 
     @property
     def test_remaining_time(self) -> float:
@@ -98,11 +102,15 @@ class Epoch:
 
     @property
     def elapsed_time(self) -> float:
-        return np.round(self.train_elapsed_time + self.val_elapsed_time + self.test_elapsed_time, 2)
+        return np.round(
+            self.train_elapsed_time + self.val_elapsed_time + self.test_elapsed_time, 2
+        )
 
     @property
     def total_time(self) -> float:
-        return np.round(self.train_total_time + self.val_total_time + self.test_total_time, 2)
+        return np.round(
+            self.train_total_time + self.val_total_time + self.test_total_time, 2
+        )
 
     @property
     def remaining_time(self) -> float:
@@ -111,4 +119,8 @@ class Epoch:
     def compare(self, other, mode: str, metric: str) -> bool:
         self_metric = getattr(self, f"{mode}_{metric}")
         other_metric = getattr(other, f"{mode}_{metric}")
-        return other_metric <= self_metric if "loss" == metric else self_metric <= other_metric
+        return (
+            other_metric <= self_metric
+            if "loss" == metric
+            else self_metric <= other_metric
+        )

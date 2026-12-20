@@ -11,7 +11,7 @@ class PassiveMarketToggleStrategy(Strategy):
             short_name="PM-TOG",
             module=module,
             indicators=[],
-            height_ratios=[1]
+            height_ratios=[1],
         )
 
     def on_new_candle(self) -> None:
@@ -24,14 +24,12 @@ class PassiveMarketToggleStrategy(Strategy):
             # trade data
             position = self.future.trade.get_position(symbol=self.symbol)
 
-            # update entry and exit orders 
+            # update entry and exit orders
             if position.side != side:
                 # there is an open position
                 if position.is_open:
                     self.future.trade.set_exit_order(
-                        position=position,
-                        percentage=100,
-                        comment="Market Exit"
+                        position=position, percentage=100, comment="Market Exit"
                     )
 
                 # there is no open position
@@ -40,5 +38,5 @@ class PassiveMarketToggleStrategy(Strategy):
                         symbol=self.symbol,
                         side=side,
                         percentage=100,
-                        comment="Market Entry"
+                        comment="Market Entry",
                     )

@@ -108,8 +108,12 @@ class Dataset(ABC):
         start_timestamp = self.get_start_timestamp(dc=dc)
         stop_timestamp = self.get_stop_timestamp(dc=dc)
 
-        start_timestamp = floor_timestamp(timestamp=start_timestamp, time_frame=self.time_frame)
-        stop_timestamp = floor_timestamp(timestamp=stop_timestamp, time_frame=self.time_frame)
+        start_timestamp = floor_timestamp(
+            timestamp=start_timestamp, time_frame=self.time_frame
+        )
+        stop_timestamp = floor_timestamp(
+            timestamp=stop_timestamp, time_frame=self.time_frame
+        )
         stop_timestamp += int(self.time_frame)
         return list(range(start_timestamp, stop_timestamp, int(self.time_frame)))
 
@@ -138,10 +142,9 @@ class Dataset(ABC):
             self.close()
 
     def __str__(self):
-        return ("{} {} {} {}"
-        .format(
+        return "{} {} {} {}".format(
             self.symbol,
             self.time_frame,
             self.feature_transforms[0].short_name,
-            self.label_transform.short_name
-        ))
+            self.label_transform.short_name,
+        )

@@ -8,7 +8,9 @@ from ._trade import MarketTrade
 
 
 class Market(ABC):
-    def __init__(self, data: MarketData, trade: MarketTrade, market_type: MarketType) -> None:
+    def __init__(
+        self, data: MarketData, trade: MarketTrade, market_type: MarketType
+    ) -> None:
         self.__data: MarketData = data
         self.__trade: MarketTrade = trade
         self.__market_type: MarketType = market_type

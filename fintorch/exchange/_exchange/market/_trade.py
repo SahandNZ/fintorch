@@ -48,37 +48,37 @@ class MarketTrade(MarketElement, ABC):
 
     @abstractmethod
     def set_order(
-            self,
-            symbol: str,
-            side: OrderSide,
-            percentage: float,
-            reduce_only: bool,
-            price: Union[float, None] = None,
-            stop_price: Union[float, None] = None,
-            comment: Union[str, None] = None
+        self,
+        symbol: str,
+        side: OrderSide,
+        percentage: float,
+        reduce_only: bool,
+        price: Union[float, None] = None,
+        stop_price: Union[float, None] = None,
+        comment: Union[str, None] = None,
     ) -> Order:
         raise NotImplementedError()
 
     @abstractmethod
     def set_entry_order(
-            self,
-            symbol: str,
-            side: OrderSide,
-            percentage: float,
-            price: Union[float, None] = None,
-            stop_price: Union[float, None] = None,
-            comment: Union[str, None] = None
+        self,
+        symbol: str,
+        side: OrderSide,
+        percentage: float,
+        price: Union[float, None] = None,
+        stop_price: Union[float, None] = None,
+        comment: Union[str, None] = None,
     ) -> Order:
         raise NotImplementedError()
 
     @abstractmethod
     def set_exit_order(
-            self,
-            position: Position,
-            percentage: float,
-            price: Union[float, None] = None,
-            stop_price: Union[float, None] = None,
-            comment: Union[str, None] = None
+        self,
+        position: Position,
+        percentage: float,
+        price: Union[float, None] = None,
+        stop_price: Union[float, None] = None,
+        comment: Union[str, None] = None,
     ) -> Order:
         raise NotImplementedError()
 

@@ -58,11 +58,17 @@ class DataLoader:
     def static_hash(self) -> int:
         return self.__static_hash
 
-    def __call__(self, dataset: Dataset, timestamps: List[int], drop_nan: bool, shuffle: bool) -> Iterator:
+    def __call__(
+        self, dataset: Dataset, timestamps: List[int], drop_nan: bool, shuffle: bool
+    ) -> Iterator:
         self.__dataset = dataset
         self.__timestamps = copy.deepcopy(timestamps)
-        self.__batch_count = self.batch_count or math.ceil(len(timestamps) / self.batch_size)
-        self.__batch_size = self.batch_size or math.ceil(len(timestamps) / self.batch_count)
+        self.__batch_count = self.batch_count or math.ceil(
+            len(timestamps) / self.batch_size
+        )
+        self.__batch_size = self.batch_size or math.ceil(
+            len(timestamps) / self.batch_count
+        )
         self.__drop_nan = drop_nan
         self.__shuffle = shuffle
 
@@ -85,7 +91,7 @@ class DataLoader:
         if self.index < self.batch_count:
             start_index = self.index * self.batch_size
             stop_index = start_index + self.batch_size
-            batch_timestamps = self.timestamps[start_index: stop_index]
+            batch_timestamps = self.timestamps[start_index:stop_index]
             batch_x, batch_y = self.dataset.load(timestamps=batch_timestamps)
 
             if 0 < len(batch_x) and 0 < len(batch_y):
@@ -99,15 +105,17 @@ class DataLoader:
                 if torch.any(batch_x.isnan()) or torch.any(batch_x.isinf()):
                     first_nan_datetime = datetime.fromtimestamp(batch_timestamps[0])
                     last_nan_datetime = datetime.fromtimestamp(batch_timestamps[-1])
-                    message = "NaN or Inf values found in the features of batch data. (first: {} last:{})" \
-                        .format(first_nan_datetime, last_nan_datetime)
+                    message = "NaN or Inf values found in the features of batch data. (first: {} last:{})".format(
+                        first_nan_datetime, last_nan_datetime
+                    )
                     raise NanValueInBatchError(message)
 
                 if torch.any(batch_y.isnan()) or torch.any(batch_y.isinf()):
                     first_nan_datetime = datetime.fromtimestamp(batch_timestamps[0])
                     last_nan_datetime = datetime.fromtimestamp(batch_timestamps[-1])
-                    message = "NaN or Inf values found in the labels of batch data. (first: {} last:{})" \
-                        .format(first_nan_datetime, last_nan_datetime)
+                    message = "NaN or Inf values found in the labels of batch data. (first: {} last:{})".format(
+                        first_nan_datetime, last_nan_datetime
+                    )
                     raise NanValueInBatchError(message)
 
             return batch_x, batch_y, self.__weight

@@ -6,7 +6,9 @@ from ....utils.preprocess import remove_price_dependency, add_fractals
 
 
 class PreviousFractalsFeatureTransform(FeatureTransform):
-    def __init__(self, symbol: str, time_frame: TimeFrame, dim_sequence: int, length: int = 10):
+    def __init__(
+        self, symbol: str, time_frame: TimeFrame, dim_sequence: int, length: int = 10
+    ):
         super().__init__(
             name="Previous Fractals Feature Transform",
             short_name="PREFC",
@@ -14,7 +16,7 @@ class PreviousFractalsFeatureTransform(FeatureTransform):
             time_frame=time_frame,
             dim_sequence=dim_sequence,
             look_back=length * dim_sequence * 2,
-            features=["close", "volume", "trade", "distance"]
+            features=["close", "volume", "trade", "distance"],
         )
         self.__length: int = length
 

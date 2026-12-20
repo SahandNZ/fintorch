@@ -13,14 +13,18 @@ class AggregatedTrade:
 
     @property
     def datetime(self) -> datetime:
-        return datetime.fromtimestamp(self.timestamp) if self.timestamp is not None else None
+        return (
+            datetime.fromtimestamp(self.timestamp)
+            if self.timestamp is not None
+            else None
+        )
 
     @staticmethod
     def to_dataframe(aggregated_trades: List) -> pd.DataFrame:
         data = [agg_trades.to_list() for agg_trades in aggregated_trades]
-        columns = ['timestamp', 'price', 'quantity', "side"]
+        columns = ["timestamp", "price", "quantity", "side"]
         df = pd.DataFrame(data=data, columns=columns)
-        df = df.set_index('timestamp')
+        df = df.set_index("timestamp")
 
         return df
 

@@ -12,15 +12,19 @@ class FundingRate:
 
     @property
     def datetime(self) -> datetime:
-        return datetime.fromtimestamp(self.timestamp) if self.timestamp is not None else None
+        return (
+            datetime.fromtimestamp(self.timestamp)
+            if self.timestamp is not None
+            else None
+        )
 
     @staticmethod
     def to_dataframe(funding_rates: List) -> pd.DataFrame:
         data = [FundingRate.to_list(funding_rate) for funding_rate in funding_rates]
-        columns = ['timestamp', 'price', 'rate']
+        columns = ["timestamp", "price", "rate"]
         df = pd.DataFrame(data=data, columns=columns)
         df["timestamp"] = df.timestamp.astype(int)
-        df = df.set_index('timestamp')
+        df = df.set_index("timestamp")
 
         return df
 

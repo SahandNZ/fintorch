@@ -24,9 +24,13 @@ class OnlineMarketData(MarketData):
     def __init__(self, api: API, market_type: MarketType):
         super().__init__(market_type=market_type)
         self.__api: API = api
-        self.__market_data_end_points: MarketDataEndPoints = getattr(api, str(market_type)).data
+        self.__market_data_end_points: MarketDataEndPoints = getattr(
+            api, str(market_type)
+        ).data
 
-        self.__data_directory: str = str(os.path.join(FINTORCH_DATA_DIR, self.api.name, str(self.market_type)))
+        self.__data_directory: str = str(
+            os.path.join(FINTORCH_DATA_DIR, self.api.name, str(self.market_type))
+        )
         create_directory(self.__data_directory)
 
     @property
@@ -62,7 +66,9 @@ class OnlineMarketData(MarketData):
 
     def __update_and_save_symbols_info(self) -> Dict[str, SymbolInfo]:
         symbols_info_list = self.market_data_end_points.get_symbols_info()
-        symbols_info_dict = {symbol_info.symbol: symbol_info for symbol_info in symbols_info_list}
+        symbols_info_dict = {
+            symbol_info.symbol: symbol_info for symbol_info in symbols_info_list
+        }
         self.__save_symbols_info(symbols_info_dict=symbols_info_dict)
 
         return symbols_info_dict
@@ -95,8 +101,8 @@ class OnlineMarketData(MarketData):
         return path
 
     def __get_candles_lock_path(self, symbol: str) -> str:
-        return self.__get_candles_file_path(symbol=symbol) + ".lock" 
-    
+        return self.__get_candles_file_path(symbol=symbol) + ".lock"
+
     def __load_candles_dataframe(self, symbol: str) -> pd.DataFrame:
         try:
             path = self.__get_candles_file_path(symbol=symbol)
@@ -107,34 +113,38 @@ class OnlineMarketData(MarketData):
     def __save_candles_dataframe(self, symbol: str, df: pd.DataFrame) -> None:
         path = self.__get_candles_file_path(symbol=symbol)
         df.to_csv(path_or_buf=path)
-            
-    def __check_candles_dataframe(self, df: pd.DataFrame, check_last_candle: bool) -> pd.DataFrame:
+
+    def __check_candles_dataframe(
+        self, df: pd.DataFrame, check_last_candle: bool
+    ) -> pd.DataFrame:
         timestamps = df.index.to_series()
-        
+
         # check length of dataframe
         if 0 == len(timestamps):
             raise EmptyDataFrameException("Candles dataframe is empty.")
-        
+
         # check for missing candles
         diff_timestamps = timestamps.diff().dropna()
         is_there_missed_candles = (BASE_TIME_FRAME != diff_timestamps).any()
         if is_there_missed_candles:
             raise MissingCandlesException()
-        
+
         # check timestamps to be divisible by base time frame
         is_there_non_divisible_candles = (0 != timestamps % BASE_TIME_FRAME).any()
         if is_there_non_divisible_candles:
             raise WrongCandleException("Wrong candles in dataframe.")
-        
+
         # check for redundant candles
         is_there_duplicated_candles = timestamps.duplicated().any()
         if is_there_duplicated_candles:
             raise DuplicatedCandlesException("Duplicated candles in dataframe.")
-        
+
         # check for existence of last candle
         if check_last_candle:
             current_timestamp = int(datetime.now().timestamp())
-            last_open_timestamp = floor_timestamp(timestamp=current_timestamp, time_frame=BASE_TIME_FRAME)
+            last_open_timestamp = floor_timestamp(
+                timestamp=current_timestamp, time_frame=BASE_TIME_FRAME
+            )
             is_last_candle_missed = timestamps.iloc[-1] < last_open_timestamp
             if is_last_candle_missed:
                 raise MissingLastCandleException("Last candle was missed in dataframe.")
@@ -142,42 +152,45 @@ class OnlineMarketData(MarketData):
         return df
 
     def update_base_candles_df(
-        self,
-        symbol: str,
-        force_update: bool=False,
-        progress: Progress = None
+        self, symbol: str, force_update: bool = False, progress: Progress = None
     ) -> None:
         lock_path = self.__get_candles_lock_path(symbol=symbol)
         lock = filelock.FileLock(lock_path)
 
         try:
             lock.acquire()
-            
+
             # load candles df
             symbol_info = self.get_symbol_info(symbol=symbol)
             df = self.__load_candles_dataframe(symbol=symbol)
 
             # calculate start timestamp
-            start_timestamp = df.index[-2] if 2 < len(df) else symbol_info.on_board_timestamp
+            start_timestamp = (
+                df.index[-2] if 2 < len(df) else symbol_info.on_board_timestamp
+            )
 
             current_timestamp = datetime.now().timestamp()
-            current_open_timestamp = floor_timestamp(current_timestamp, time_frame=BASE_TIME_FRAME)
+            current_open_timestamp = floor_timestamp(
+                current_timestamp, time_frame=BASE_TIME_FRAME
+            )
             need_update = 0 == len(df) or df.index[-1] < current_open_timestamp
-            if force_update or need_update: 
+            if force_update or need_update:
                 # get candles from api
                 new_candles = self.api.future.data.get_candles(
                     symbol=symbol,
                     time_frame=BASE_TIME_FRAME,
                     start_timestamp=start_timestamp,
                     stop_timestamp=None,
-                    progress=progress
+                    progress=progress,
                 )
 
                 # cancat dataframes and set timestamps as index
                 old_df = df.reset_index()
                 new_df = Candle.to_dataframe(new_candles).reset_index()
                 if 0 < len(old_df) and 0 < len(new_df):
-                    df = pd.concat([old_df, new_df]).drop_duplicates(subset=["timestamp"], keep="last")
+                    df = pd.concat([old_df, new_df]).drop_duplicates(
+                        subset=["timestamp"], keep="last"
+                    )
                 elif 0 < len(new_df):
                     df = new_df
                 else:
@@ -195,7 +208,7 @@ class OnlineMarketData(MarketData):
         reraise=True,
         retry=retry_if_exception_type(MissingLastCandleException),
         stop=stop_after_attempt(5),
-        wait=wait_fixed(10)
+        wait=wait_fixed(10),
     )
     def get_base_candles_df(self, symbol: str) -> pd.DataFrame:
         # wait for writer until its work to be done
@@ -213,9 +226,13 @@ class OnlineMarketData(MarketData):
     def get_candles_dataframe(self, symbol: str, time_frame: TimeFrame) -> pd.DataFrame:
         df = self.get_base_candles_df(symbol=symbol)
         if BASE_TIME_FRAME != time_frame:
-            df = resample_candles_df(df=df, source_timeframe=BASE_TIME_FRAME, destination_timeframe=time_frame)
-            
+            df = resample_candles_df(
+                df=df,
+                source_timeframe=BASE_TIME_FRAME,
+                destination_timeframe=time_frame,
+            )
+
         return df
-    
+
     def get_current_candle(self, symbol: str, time_frame: TimeFrame) -> Candle:
         raise NotImplementedError()

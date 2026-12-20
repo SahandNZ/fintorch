@@ -27,7 +27,7 @@ class Job:
     @property
     def refresh_context(self) -> bool:
         return self.__refresh_context
-    
+
     @property
     def aps_job(self) -> Union[APSJob, None]:
         return self.__aps_job

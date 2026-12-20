@@ -55,11 +55,11 @@ class FeatureTransform(Transform, ABC):
         # backward cropping feature dataframe with timestamp and sequence length
         if not df.index.is_unique or not df.index.is_monotonic_increasing:
             raise ValueError("Candle timestamps must be unique and increasing")
-        df = df[df.index < timestamp].iloc[-self.look_back:].copy()
+        df = df[df.index < timestamp].iloc[-self.look_back :].copy()
         if len(df) < self.dim_sequence:
             return np.full((self.dim_sequence, self.dim_feature), np.nan)
         fdf = self.transform_df(df=df)
-        fdf = fdf.iloc[-self.dim_sequence:]
+        fdf = fdf.iloc[-self.dim_sequence :]
         fdf = fdf[self.features]
 
         if self.dim_sequence != len(fdf):

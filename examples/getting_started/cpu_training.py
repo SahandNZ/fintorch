@@ -1,4 +1,5 @@
 """Train a FinTorch feed-forward model on a synthetic price series."""
+
 import torch
 from torch import nn
 
@@ -7,7 +8,9 @@ from fintorch.deep.model.sf import SFFeedForward
 
 def run():
     torch.manual_seed(7)
-    prices = 100 + torch.arange(100).float() * 0.01 + torch.sin(torch.arange(100).float())
+    prices = (
+        100 + torch.arange(100).float() * 0.01 + torch.sin(torch.arange(100).float())
+    )
     returns = prices.diff() / prices[:-1]
     windows = returns.unfold(0, 5, 1)
     x = windows[:, :4].unsqueeze(-1)
@@ -32,5 +35,5 @@ def run():
     return validation_loss.item(), accuracy.item(), predictions.shape
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     print(run())

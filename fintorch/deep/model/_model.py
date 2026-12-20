@@ -10,12 +10,12 @@ from ...utils.hash import static_list_hash
 
 class Model(nn.Module, Component):
     def __init__(
-            self,
-            name: str,
-            short_name: str,
-            dropout: float,
-            batch_norm: bool,
-            activation_fn: nn.Module
+        self,
+        name: str,
+        short_name: str,
+        dropout: float,
+        batch_norm: bool,
+        activation_fn: nn.Module,
     ):
         nn.Module.__init__(self)
         Component.__init__(self, name=name, short_name=short_name, description="")
@@ -25,11 +25,13 @@ class Model(nn.Module, Component):
         self.__activation_fn: nn.Module = activation_fn
         self.__device: torch.device = torch.device("cpu")
 
-        self.__static_hash: int = static_list_hash([
-            self.name,
-            int(self.dropout * 10 ** 2),
-            self.batch_norm,
-        ])
+        self.__static_hash: int = static_list_hash(
+            [
+                self.name,
+                int(self.dropout * 10**2),
+                self.batch_norm,
+            ]
+        )
 
     @property
     def dropout(self) -> float:

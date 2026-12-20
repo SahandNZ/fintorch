@@ -12,9 +12,9 @@ class PassiveLimitToggleStrategy(Strategy):
             short_name="PL-TOG",
             module=module,
             indicators=[],
-            height_ratios=[1]
+            height_ratios=[1],
         )
-        
+
         self.entry_order: Order = None
 
     def on_new_candle(self) -> None:
@@ -23,7 +23,7 @@ class PassiveLimitToggleStrategy(Strategy):
             side = self.df.side.iloc[-1]
             if np.isnan(side):
                 return
-            
+
             bmax, bmin = self.df.bmax.iloc[-1], self.df.bmin.iloc[-1]
             limit = bmin if 1 == side else bmax
 
@@ -33,14 +33,12 @@ class PassiveLimitToggleStrategy(Strategy):
             if self.entry_order not in open_orders:
                 self.entry_order = None
 
-            # update entry and exit orders 
+            # update entry and exit orders
             if position.side != side:
                 # there is an open position
                 if position.is_open:
                     self.future.trade.set_exit_order(
-                        position=position,
-                        percentage=100,
-                        comment="Market Exit"
+                        position=position, percentage=100, comment="Market Exit"
                     )
 
                 # there is no open position
@@ -51,15 +49,19 @@ class PassiveLimitToggleStrategy(Strategy):
                             side=side,
                             percentage=100,
                             price=limit,
-                            comment="Limit Entry"
+                            comment="Limit Entry",
                         )
-                        
-                    if self.entry_order is not None and (self.entry_order.side != side or self.entry_order.price != limit):
-                        self.future.trade.cancel_order(symbol=self.symbol, order_id=self.entry_order.id)
+
+                    if self.entry_order is not None and (
+                        self.entry_order.side != side or self.entry_order.price != limit
+                    ):
+                        self.future.trade.cancel_order(
+                            symbol=self.symbol, order_id=self.entry_order.id
+                        )
                         self.entry_order = self.future.trade.set_entry_order(
                             symbol=self.symbol,
                             side=side,
                             percentage=100,
                             price=limit,
-                            comment="Limit Entry"
+                            comment="Limit Entry",
                         )

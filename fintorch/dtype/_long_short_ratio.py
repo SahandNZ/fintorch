@@ -13,14 +13,21 @@ class LongShortRatio:
 
     @property
     def datetime(self) -> datetime:
-        return datetime.fromtimestamp(self.timestamp) if self.timestamp is not None else None
+        return (
+            datetime.fromtimestamp(self.timestamp)
+            if self.timestamp is not None
+            else None
+        )
 
     @staticmethod
     def to_dataframe(long_short_ratios: List) -> pd.DataFrame:
-        data = [LongShortRatio.to_list(long_short_ratio) for long_short_ratio in long_short_ratios]
-        columns = ['timestamp', 'ratio', 'long', 'short']
+        data = [
+            LongShortRatio.to_list(long_short_ratio)
+            for long_short_ratio in long_short_ratios
+        ]
+        columns = ["timestamp", "ratio", "long", "short"]
         df = pd.DataFrame(data=data, columns=columns)
-        df = df.set_index('timestamp')
+        df = df.set_index("timestamp")
 
         return df
 

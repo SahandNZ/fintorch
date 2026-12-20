@@ -9,23 +9,15 @@ from ..deep.transform.label.trend import *
 from ..enum import TimeFrame
 
 
-FEATURE_TIME_FRAMES = [
-    TimeFrame.HOUR4,
-    TimeFrame.HOUR1,
-    TimeFrame.MIN30
-]
+FEATURE_TIME_FRAMES = [TimeFrame.HOUR4, TimeFrame.HOUR1, TimeFrame.MIN30]
 
-LABEL_TIME_FRAMES = [
-    TimeFrame.HOUR4,
-    TimeFrame.HOUR1
-]
+LABEL_TIME_FRAMES = [TimeFrame.HOUR4, TimeFrame.HOUR1]
 
 # types
 FEATURE_TRANSFORM_TYPES = [
     PreviousFractalsFeatureTransform,
     RollingMeanStdTrRocFeatureTransform,
     TechnicalTrendIndicatorsFeatureTransform,
-    
     # these feature transforms will not include in final product
     # SquareLogTrRocFeatureTransform,
     # StftTrRocFeatureTransform,
@@ -35,8 +27,7 @@ FEATURE_TRANSFORM_TYPES = [
 LABEL_TRANSFORM_TYPES = [
     BackwardForwardAverageLabelTransform,
     BackwardForwardMinimumLabelTransform,
-    UpDownHeikinAshiLabelTransform
-    
+    UpDownHeikinAshiLabelTransform,
     ## these label transforms will not include in final product
     # BackwardForwardFftLabelTransform,
     # ForwardIchimokuLabelTransform,
@@ -53,7 +44,6 @@ MODEL_TYPES = [
     GRU,
     LSTM,
     ResNet1D,
-    
     ## these models will not include in final product
     # FeedForward,
     # Hybrid,
@@ -65,16 +55,16 @@ DROPOUT = 0.5
 BATCH_NORM = True
 ACTIVATION_FN = nn.Softmax(dim=-1)
 
-DIM_INPUT_SEQUENCE = 2 ** 5
-DIM_LATENT_SEQUENCE = 2 ** 4
-DIM_LATENT_FEATURE = 2 ** 4
+DIM_INPUT_SEQUENCE = 2**5
+DIM_LATENT_SEQUENCE = 2**4
+DIM_LATENT_FEATURE = 2**4
 DIM_OUTPUT_SEQUENCE = 1
 
 NUM_HIDDEN_LAYERS = 2
 
 # Trainer hyperparameters
-BATCH_SIZE = 2 ** 10
-BATCH_COUNT = 2 ** 3
+BATCH_SIZE = 2**10
+BATCH_COUNT = 2**3
 
 # Optimizer
 OPTIM_TYPE = torch.optim.Adam
@@ -90,7 +80,7 @@ TRAIN_PERIOD = TimeFrame.MONTH1 * 12
 VAL_PERIOD = TimeFrame.MONTH1 * 6
 TEST_PERIOD = TimeFrame.MONTH1 * 6
 
-# Criterion 
+# Criterion
 LABEL_SMOOTHING = 0.0
 CRITERION = CE(label_smoothing=LABEL_SMOOTHING)
 

@@ -9,7 +9,10 @@ class OrderStatus(IntEnum):
 
     @property
     def is_closed(self) -> bool:
-        return OrderStatus.OPEN != self.value and OrderStatus.PARTIALLY_FILLED != self.value
+        return (
+            OrderStatus.OPEN != self.value
+            and OrderStatus.PARTIALLY_FILLED != self.value
+        )
 
     def __str__(self):
         return self.name.lower()

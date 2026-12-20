@@ -7,13 +7,13 @@ from .....enum import TimeFrame
 
 class BackwardForwardFftLabelTransform(BackwardForwardLabelTransform):
     def __init__(
-            self,
-            symbol: str,
-            time_frame: TimeFrame,
-            dim_sequence: int,
-            backward: int = 10,
-            forward: int = 10,
-            muting_percentage: int = 95
+        self,
+        symbol: str,
+        time_frame: TimeFrame,
+        dim_sequence: int,
+        backward: int = 10,
+        forward: int = 10,
+        muting_percentage: int = 95,
     ):
         super().__init__(
             name="Backward Forward FFT",
@@ -24,7 +24,7 @@ class BackwardForwardFftLabelTransform(BackwardForwardLabelTransform):
             dim_sequence=dim_sequence,
             backward=backward,
             forward=forward,
-            classes=["UP", "DOWN"]
+            classes=["UP", "DOWN"],
         )
 
         self.__muting_percentage: int = muting_percentage

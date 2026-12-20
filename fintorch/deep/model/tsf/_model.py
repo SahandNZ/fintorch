@@ -10,24 +10,22 @@ from ..sf import SFModel, SFFeedForward
 
 class TSFModel(SFModel):
     def __init__(
-            self,
-            name: str,
-            short_name: str,
-            dropout: float,
-            batch_norm: bool,
-            activation_fn: nn.Module,
-
-            dim_input_time_frame: int,
-            dim_input_sequence: int,
-            dim_input_feature: int,
-            dim_latent_sequence: int,
-            dim_latent_feature: int,
-            dim_output_time_frame: int,
-            dim_output_sequence: int,
-            dim_output_feature: int,
-
-            num_hidden_layers: int,
-            sf_model_type: Type[SFModel]
+        self,
+        name: str,
+        short_name: str,
+        dropout: float,
+        batch_norm: bool,
+        activation_fn: nn.Module,
+        dim_input_time_frame: int,
+        dim_input_sequence: int,
+        dim_input_feature: int,
+        dim_latent_sequence: int,
+        dim_latent_feature: int,
+        dim_output_time_frame: int,
+        dim_output_sequence: int,
+        dim_output_feature: int,
+        num_hidden_layers: int,
+        sf_model_type: Type[SFModel],
     ):
         super().__init__(
             name=name,
@@ -39,7 +37,7 @@ class TSFModel(SFModel):
             dim_input_feature=dim_input_feature,
             dim_output_sequence=dim_output_sequence,
             dim_output_feature=dim_output_feature,
-            num_hidden_layers=num_hidden_layers
+            num_hidden_layers=num_hidden_layers,
         )
 
         self.__dim_input_time_frame: int = dim_input_time_frame
@@ -51,34 +49,30 @@ class TSFModel(SFModel):
             dropout=dropout,
             batch_norm=batch_norm,
             activation_fn=nn.LeakyReLU(),
-
             dim_input_sequence=dim_input_sequence,
             dim_input_feature=dim_input_feature,
             dim_output_sequence=dim_latent_sequence,
             dim_output_feature=dim_latent_feature,
-
-            num_hidden_layers=2
+            num_hidden_layers=2,
         )
 
-        self.sf_models: nn.ModuleList = nn.ModuleList([copy.deepcopy(sf_model) for _ in range(dim_input_time_frame)])
+        self.sf_models: nn.ModuleList = nn.ModuleList(
+            [copy.deepcopy(sf_model) for _ in range(dim_input_time_frame)]
+        )
         self.ff: SFFeedForward = SFFeedForward(
             dropout=dropout,
             batch_norm=batch_norm,
             activation_fn=activation_fn,
-
             dim_input_sequence=dim_latent_sequence,
             dim_input_feature=dim_input_time_frame * dim_latent_feature,
             dim_output_sequence=dim_output_sequence,
             dim_output_feature=dim_output_time_frame * dim_output_feature,
-
-            num_hidden_layers=num_hidden_layers
+            num_hidden_layers=num_hidden_layers,
         )
 
-        self.__static_hash: int = static_list_hash([
-            super().static_hash,
-            self.dim_input_time_frame,
-            self.dim_output_time_frame
-        ])
+        self.__static_hash: int = static_list_hash(
+            [super().static_hash, self.dim_input_time_frame, self.dim_output_time_frame]
+        )
 
     @property
     def dim_input_time_frame(self) -> int:

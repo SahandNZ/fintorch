@@ -1,6 +1,15 @@
 from typing import Dict
 
-from .....dtype import Ticker, Candle, Order, SymbolInfo, Position, FundingRate, LongShortRatio, AggregatedTrade
+from .....dtype import (
+    Ticker,
+    Candle,
+    Order,
+    SymbolInfo,
+    Position,
+    FundingRate,
+    LongShortRatio,
+    AggregatedTrade,
+)
 
 
 def ticker_deserializer(data: Dict) -> Ticker:
@@ -62,13 +71,13 @@ def long_short_ratio_deserializer(data: Dict) -> LongShortRatio:
 def order_deserializer(data: Dict):
     instance = Order()
 
-    instance.id = data['orderId']
-    instance.symbol = data['symbol']
-    instance.timestamp = int(int(data['time']) / 1000)
-    instance.status = data['status']
-    instance.side = data['side']
-    instance.volume = float(data['origQty'])
-    instance.price = float(data['price'])
+    instance.id = data["orderId"]
+    instance.symbol = data["symbol"]
+    instance.timestamp = int(int(data["time"]) / 1000)
+    instance.status = data["status"]
+    instance.side = data["side"]
+    instance.volume = float(data["origQty"])
+    instance.price = float(data["price"])
 
     return instance
 
@@ -76,12 +85,12 @@ def order_deserializer(data: Dict):
 def position_deserializer(data: Dict):
     instance = Position()
 
-    instance.symbol = data['symbol']
-    instance.type = data['marginType']
-    instance.volume = abs(float(data['positionAmt']))
-    instance.entry_price = float(data['entryPrice'])
-    instance.leverage = float(data['leverage'])
-    instance.liquidation_price = float(data['liquidationPrice'])
+    instance.symbol = data["symbol"]
+    instance.type = data["marginType"]
+    instance.volume = abs(float(data["positionAmt"]))
+    instance.entry_price = float(data["entryPrice"])
+    instance.leverage = float(data["leverage"])
+    instance.liquidation_price = float(data["liquidationPrice"])
 
     return instance
 
@@ -89,11 +98,11 @@ def position_deserializer(data: Dict):
 def symbol_info_deserializer(data: Dict):
     instance = SymbolInfo()
 
-    instance.symbol = data['symbol']
-    instance.base_asset = data['baseAsset']
-    instance.quote_asset = data['quoteAsset']
-    instance.on_board_timestamp = int(int(data['onboardDate']) / 1000)
-    instance.price_precision = int(data['pricePrecision'])
-    instance.quantity_precision = int(data['quantityPrecision'])
+    instance.symbol = data["symbol"]
+    instance.base_asset = data["baseAsset"]
+    instance.quote_asset = data["quoteAsset"]
+    instance.on_board_timestamp = int(int(data["onboardDate"]) / 1000)
+    instance.price_precision = int(data["pricePrecision"])
+    instance.quantity_precision = int(data["quantityPrecision"])
 
     return instance

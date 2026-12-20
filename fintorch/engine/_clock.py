@@ -10,9 +10,16 @@ from ..utils.timestamp import floor_timestamp, ceil_timestamp, to_timestamp
 
 
 class Clock:
-    def __init__(self, start_date: Union[str, datetime], stop_date: Union[str, datetime], interval: TimeFrame):
+    def __init__(
+        self,
+        start_date: Union[str, datetime],
+        stop_date: Union[str, datetime],
+        interval: TimeFrame,
+    ):
         self.__start_timestamp: int = to_timestamp(date=start_date)
-        self.__stop_timestamp: int = to_timestamp(date=stop_date) if stop_date is not None else None
+        self.__stop_timestamp: int = (
+            to_timestamp(date=stop_date) if stop_date is not None else None
+        )
         self.__interval: TimeFrame = interval
 
         # state
@@ -44,11 +51,13 @@ class Clock:
 
     def next(self) -> Union[int, None]:
         current_timestamp = int(datetime.now().timestamp())
-        current_open_timestamp = floor_timestamp(timestamp=current_timestamp, time_frame=self.interval)
+        current_open_timestamp = floor_timestamp(
+            timestamp=current_timestamp, time_frame=self.interval
+        )
         last_closed_timestamp = current_open_timestamp - self.interval
         stop_timestamp = self.stop_timestamp or math.inf
         stop_timestamp = min(stop_timestamp, last_closed_timestamp)
-        
+
         if self.timestamp < stop_timestamp:
             self.__timestamp = self.timestamp + self.interval
             return self.timestamp
@@ -77,5 +86,7 @@ class Clock:
 
     def __len__(self):
         current_timestamp = int(datetime.now().timestamp())
-        current_open_timestamp = ceil_timestamp(timestamp=current_timestamp, time_frame=self.interval)
+        current_open_timestamp = ceil_timestamp(
+            timestamp=current_timestamp, time_frame=self.interval
+        )
         return math.floor((current_open_timestamp - self.timestamp) / self.interval)

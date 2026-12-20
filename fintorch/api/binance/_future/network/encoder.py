@@ -2,7 +2,7 @@ from fintorch.enum import TimeFrame
 
 
 def symbol_encoder(symbol: str) -> str:
-    return symbol.replace('-', '')
+    return symbol.replace("-", "")
 
 
 def time_frame_encoder(time_frame: TimeFrame) -> str:

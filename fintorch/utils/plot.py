@@ -15,11 +15,11 @@ def draw_candlestick_plot(ax: plt.Axes, df: pd.DataFrame) -> None:
     # prepare date frame for mpf
     pdf = df.copy()
     pdf["datetime"] = [datetime.fromtimestamp(ts) for ts in df.index.to_list()]
-    pdf = pdf[['datetime', 'open', 'high', 'low', 'close', 'volume']]
+    pdf = pdf[["datetime", "open", "high", "low", "close", "volume"]]
     pdf.set_index("datetime", inplace=True)
 
     # draw candlestick plot with mpf
-    mpf.plot(pdf, type='candle', volume=False, ax=ax, style='binance')
+    mpf.plot(pdf, type="candle", volume=False, ax=ax, style="binance")
 
     # add title and labels
     ax.set_ylabel("Price")
@@ -27,12 +27,20 @@ def draw_candlestick_plot(ax: plt.Axes, df: pd.DataFrame) -> None:
     ax.grid()
 
 
-def draw_rectangle(ax: plt.Axes, x1: int, y1: float, x2: int, y2: float, color: str = None, alpha: float = 0.25):
+def draw_rectangle(
+    ax: plt.Axes,
+    x1: int,
+    y1: float,
+    x2: int,
+    y2: float,
+    color: str = None,
+    alpha: float = 0.25,
+):
     x = min(x1, x2)
     y = min(y1, y2)
     width = abs(x2 - x1)
     height = abs(y2 - y1)
-    color = color or ('g' if y1 < y2 else 'r')
+    color = color or ("g" if y1 < y2 else "r")
     area = Rectangle((x, y), width, height, color=color, alpha=alpha)
     ax.add_patch(area)
 
@@ -42,8 +50,8 @@ def draw_labels(ohlc_ax: plt.Axes, df: pd.DataFrame):
     for index in range(1, len(df) + 1):
         if len(df) == index or label != df.label.iloc[index]:
             if not np.isnan(label):
-                minimum_price = df.low.iloc[start_index: index].min()
-                maximum_price = df.high.iloc[start_index: index].max()
+                minimum_price = df.low.iloc[start_index:index].min()
+                maximum_price = df.high.iloc[start_index:index].max()
                 y1 = minimum_price if 1 == label else maximum_price
                 y2 = maximum_price if 1 == label else minimum_price
                 draw_rectangle(ax=ohlc_ax, x1=start_index, y1=y1, x2=index - 1, y2=y2)
@@ -58,7 +66,7 @@ def draw_predictions_based_on_labels(ohlc_ax: plt.Axes, df: pd.DataFrame):
     for index in range(1, len(df) + 1):
         if len(df) == index or label != df.label.iloc[index]:
             if not np.isnan(label):
-                y = df.low.iloc[start_index: index].min()
+                y = df.low.iloc[start_index:index].min()
 
             for j in range(start_index, index):
                 y_values.append(y)
@@ -75,13 +83,31 @@ def draw_predictions_based_on_labels(ohlc_ax: plt.Axes, df: pd.DataFrame):
     ndf = df[np.isnan(df.prediction)]
 
     # draw scatters
-    size = 2 ** 11 // len(df)
-    ohlc_ax.scatter(x=udf.index.to_list(), y=udf.y, s=size, marker='o', c="g", label="Up Prediction")
-    ohlc_ax.scatter(x=ddf.index.to_list(), y=ddf.y, s=size, marker='o', c="r", label="Down Prediction")
-    ohlc_ax.scatter(x=ndf.index.to_list(), y=ndf.y, s=size, marker='o', c="gray", label="Nan Prediction")
+    size = 2**11 // len(df)
+    ohlc_ax.scatter(
+        x=udf.index.to_list(), y=udf.y, s=size, marker="o", c="g", label="Up Prediction"
+    )
+    ohlc_ax.scatter(
+        x=ddf.index.to_list(),
+        y=ddf.y,
+        s=size,
+        marker="o",
+        c="r",
+        label="Down Prediction",
+    )
+    ohlc_ax.scatter(
+        x=ndf.index.to_list(),
+        y=ndf.y,
+        s=size,
+        marker="o",
+        c="gray",
+        label="Nan Prediction",
+    )
 
 
-def draw_position_and_orders(ohlc_ax: plt.Axes, df: pd.DataFrame, position: Position, exit_orders: List[Order]) -> None:
+def draw_position_and_orders(
+    ohlc_ax: plt.Axes, df: pd.DataFrame, position: Position, exit_orders: List[Order]
+) -> None:
     FONTSIZE = 12
     timestamp_to_index = {timestamp: i for i, timestamp in enumerate(df.index)}
 
@@ -97,9 +123,9 @@ def draw_position_and_orders(ohlc_ax: plt.Axes, df: pd.DataFrame, position: Posi
         xmin=position_xmin,
         xmax=position_xmax,
         color=color,
-        linestyle='-',
+        linestyle="-",
         linewidth=2,
-        label=f"{str(position.side).title()} Entry price"
+        label=f"{str(position.side).title()} Entry price",
     )
 
     ohlc_ax.text(
@@ -108,8 +134,8 @@ def draw_position_and_orders(ohlc_ax: plt.Axes, df: pd.DataFrame, position: Posi
         s=text,
         color=color,
         fontsize=FONTSIZE,
-        horizontalalignment='left',
-        verticalalignment='center'
+        horizontalalignment="left",
+        verticalalignment="center",
     )
 
     # draw exit orders properties
@@ -128,9 +154,9 @@ def draw_position_and_orders(ohlc_ax: plt.Axes, df: pd.DataFrame, position: Posi
                 xmin=order_xmin,
                 xmax=order_xmax,
                 color=color,
-                linestyle='-',
+                linestyle="-",
                 linewidth=2,
-                label=order.comment
+                label=order.comment,
             )
 
             ohlc_ax.text(
@@ -139,8 +165,8 @@ def draw_position_and_orders(ohlc_ax: plt.Axes, df: pd.DataFrame, position: Posi
                 s=text,
                 color=color,
                 fontsize=FONTSIZE,
-                horizontalalignment='right',
-                verticalalignment='center'
+                horizontalalignment="right",
+                verticalalignment="center",
             )
 
             draw_rectangle(
@@ -149,7 +175,7 @@ def draw_position_and_orders(ohlc_ax: plt.Axes, df: pd.DataFrame, position: Posi
                 y1=position_y,
                 x2=order_xmax,
                 y2=order_y,
-                color=color
+                color=color,
             )
 
         # Stop loss order
@@ -166,9 +192,9 @@ def draw_position_and_orders(ohlc_ax: plt.Axes, df: pd.DataFrame, position: Posi
                 xmin=order_xmin,
                 xmax=order_xmax,
                 color=color,
-                linestyle='-',
+                linestyle="-",
                 linewidth=2,
-                label=order.comment
+                label=order.comment,
             )
 
             ohlc_ax.text(
@@ -177,8 +203,8 @@ def draw_position_and_orders(ohlc_ax: plt.Axes, df: pd.DataFrame, position: Posi
                 s=text,
                 color=color,
                 fontsize=FONTSIZE,
-                horizontalalignment='right',
-                verticalalignment='center'
+                horizontalalignment="right",
+                verticalalignment="center",
             )
 
             draw_rectangle(
@@ -187,7 +213,7 @@ def draw_position_and_orders(ohlc_ax: plt.Axes, df: pd.DataFrame, position: Posi
                 y1=position_y,
                 x2=order_xmax,
                 y2=order_y,
-                color=color
+                color=color,
             )
 
         # Exit order
@@ -202,9 +228,9 @@ def draw_position_and_orders(ohlc_ax: plt.Axes, df: pd.DataFrame, position: Posi
                 x=order_xmin,
                 y=order_y,
                 s=FONTSIZE,
-                marker='x',
+                marker="x",
                 c=color,
-                label=order.comment
+                label=order.comment,
             )
 
             ohlc_ax.text(
@@ -213,8 +239,8 @@ def draw_position_and_orders(ohlc_ax: plt.Axes, df: pd.DataFrame, position: Posi
                 s=text,
                 color=color,
                 fontsize=FONTSIZE,
-                horizontalalignment='right',
-                verticalalignment='center'
+                horizontalalignment="right",
+                verticalalignment="center",
             )
 
             draw_rectangle(
@@ -223,7 +249,7 @@ def draw_position_and_orders(ohlc_ax: plt.Axes, df: pd.DataFrame, position: Posi
                 y1=position_y,
                 x2=position_xmax,
                 y2=order_y,
-                color=color
+                color=color,
             )
 
     ohlc_ax.legend()

@@ -12,7 +12,6 @@ STRATEGY_TIME_FRAMES = [
 STRATEGY_TYPES = [
     ActiveMarketToggleStrategy,
     ActiveMarketTrailingStopLossStrategy,
-    
     ## these strategy will not include in final product
     # ActiveLimitTrailingStopLossStrategy,
     # ActiveLimitToggleStrategy,
@@ -20,4 +19,10 @@ STRATEGY_TYPES = [
     # PassiveMarketToggleStrategy,
 ]
 
-__all__ = ["INITIAL_CAPITAL", "INTERVAL", "STRATEGY_SYMBOLS", "STRATEGY_TIME_FRAMES", "STRATEGY_TYPES"]
+__all__ = [
+    "INITIAL_CAPITAL",
+    "INTERVAL",
+    "STRATEGY_SYMBOLS",
+    "STRATEGY_TIME_FRAMES",
+    "STRATEGY_TYPES",
+]

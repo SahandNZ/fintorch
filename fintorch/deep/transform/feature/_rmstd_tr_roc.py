@@ -6,7 +6,9 @@ from ....utils.preprocess import remove_price_dependency
 
 
 class RollingMeanStdTrRocFeatureTransform(FeatureTransform):
-    def __init__(self, symbol: str, time_frame: TimeFrame, dim_sequence: int, backward: int = 5):
+    def __init__(
+        self, symbol: str, time_frame: TimeFrame, dim_sequence: int, backward: int = 5
+    ):
         super().__init__(
             name="Rolling Mean and Standard deviation of True Range and Rate Of Change",
             short_name="RMSTD",
@@ -31,6 +33,8 @@ class RollingMeanStdTrRocFeatureTransform(FeatureTransform):
         df["mean-tr"] = df.tr.rolling(window=self.backward).mean()
         df["std-tr"] = df.tr.rolling(window=self.backward).std()
         df["mean-roc"] = df.roc.rolling(window=self.backward).mean()
-        df["std-roc"] = df.roc.rolling(window=self.backward, min_periods=1, center=True).std()
+        df["std-roc"] = df.roc.rolling(
+            window=self.backward, min_periods=1, center=True
+        ).std()
 
         return df

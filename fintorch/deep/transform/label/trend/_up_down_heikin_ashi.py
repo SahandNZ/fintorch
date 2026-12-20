@@ -19,10 +19,10 @@ class UpDownHeikinAshiLabelTransform(LabelTransform):
             look_ahead=1,
             look_back=0,
             classes=["UP", "DOWN"],
-            data_loader_kwargs={"batch_size": None, "batch_count": 2 ** 3},
+            data_loader_kwargs={"batch_size": None, "batch_count": 2**3},
             optimizer_kwargs={"lr": 1e-4},
             lr_scheduler_kwargs={},
-            trainer_kwargs={"epochs_count": 50}
+            trainer_kwargs={"epochs_count": 50},
         )
 
     def transform_df(self, df: pd.DataFrame) -> pd.DataFrame:

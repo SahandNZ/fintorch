@@ -5,7 +5,11 @@ from ._trade import MarketTradeEndPoints
 
 
 class MarketEndPoints(ABC):
-    def __init__(self, data: MarketDataEndPoints, trade: MarketTradeEndPoints, ) -> None:
+    def __init__(
+        self,
+        data: MarketDataEndPoints,
+        trade: MarketTradeEndPoints,
+    ) -> None:
         self.__data: MarketDataEndPoints = data
         self.__trade: MarketTradeEndPoints = trade
 

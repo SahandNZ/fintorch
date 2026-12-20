@@ -38,7 +38,9 @@ class JobQueue:
         if "any" == when:
             return datetime.now()
         elif "open" == when:
-            next_timestamp = ceil_timestamp(timestamp=datetime.now().timestamp(), time_frame=interval)
+            next_timestamp = ceil_timestamp(
+                timestamp=datetime.now().timestamp(), time_frame=interval
+            )
             return datetime.fromtimestamp(next_timestamp)
         else:
             raise ValueError("Invalid value for when parameter.")
@@ -48,12 +50,12 @@ class JobQueue:
             self.scheduler.start()
 
     def run_once(
-            self,
-            callback: Callable,
-            args: List = None,
-            kwargs: Dict = None,
-            refresh_context: bool = True,
-            misfire_grace_time: TimeFrame = None,
+        self,
+        callback: Callable,
+        args: List = None,
+        kwargs: Dict = None,
+        refresh_context: bool = True,
+        misfire_grace_time: TimeFrame = None,
     ) -> Job:
         args = self._cast_args(args)
         kwargs = self._cast_kwargs(kwargs)
@@ -69,14 +71,14 @@ class JobQueue:
         return job
 
     def run_repeating(
-            self,
-            callback: Callable,
-            interval: TimeFrame,
-            when: str = "any",
-            args: List = None,
-            kwargs: Dict = None,
-            refresh_context: bool = True,
-            misfire_grace_time: TimeFrame = None,
+        self,
+        callback: Callable,
+        interval: TimeFrame,
+        when: str = "any",
+        args: List = None,
+        kwargs: Dict = None,
+        refresh_context: bool = True,
+        misfire_grace_time: TimeFrame = None,
     ) -> Job:
         args = self._cast_args(args)
         kwargs = self._cast_kwargs(kwargs)

@@ -1,7 +1,7 @@
 import copy
 import math
 from typing import List, Union
-from datetime import datetime 
+from datetime import datetime
 
 import numpy as np
 import pandas as pd
@@ -15,21 +15,21 @@ from ..utils.timestamp import ceil_timestamp
 
 class Measures:
     def __init__(
-            self,
-            interval: TimeFrame,
-            strategy: Strategy,
-            exchange: Exchange,
-            positions: List[Position],
-            leverage: int,
-            initial_capital: int,
-            margin_assignment_method: str,
-            fee_percentage: float = 0.1,
-            risk_free_percentage: float = 4,
+        self,
+        interval: TimeFrame,
+        strategy: Strategy,
+        exchange: Exchange,
+        positions: List[Position],
+        leverage: int,
+        initial_capital: int,
+        margin_assignment_method: str,
+        fee_percentage: float = 0.1,
+        risk_free_percentage: float = 4,
     ):
         self.interval: TimeFrame = interval
         self.strategy: Strategy = strategy
         self.exchange: Exchange = exchange
-        
+
         self.positions: List[Position] = copy.deepcopy(positions)
         self.leverage: int = leverage
         self.initial_capital: int = initial_capital
@@ -39,10 +39,11 @@ class Measures:
 
         self.symbol = self.strategy.symbol
         self.time_frame = self.strategy.time_frame
-        self.symbol_info = self.exchange.future.data.get_symbol_info(symbol=self.strategy.symbol)
+        self.symbol_info = self.exchange.future.data.get_symbol_info(
+            symbol=self.strategy.symbol
+        )
         self.candles_df = self.exchange.future.data.get_candles_dataframe(
-            symbol=self.symbol,
-            time_frame=self.interval
+            symbol=self.symbol, time_frame=self.interval
         )
 
         self.__assign_quantity()
@@ -50,17 +51,24 @@ class Measures:
     @property
     def days(self) -> float:
         first_entry_timestamp = self.positions[0].entry_timestamp
-        last_exit_timestamp = self.positions[-1].exit_timestamp or self.positions[-1].current_timestamp
+        last_exit_timestamp = (
+            self.positions[-1].exit_timestamp or self.positions[-1].current_timestamp
+        )
         total_duration = last_exit_timestamp - first_entry_timestamp
         return np.round(total_duration / TimeFrame.DAY1)
 
     @property
     def bars(self) -> np.ndarray:
-        return np.round(np.array([item.duration for item in self.positions]) / self.strategy.time_frame)
+        return np.round(
+            np.array([item.duration for item in self.positions])
+            / self.strategy.time_frame
+        )
 
     @property
     def paid_fees(self) -> np.ndarray:
-        return np.array([p.paid_fee(fee_percentage=self.fee_percentage) for p in self.positions])
+        return np.array(
+            [p.paid_fee(fee_percentage=self.fee_percentage) for p in self.positions]
+        )
 
     @property
     def profits(self) -> np.ndarray:
@@ -118,17 +126,29 @@ class Measures:
 
     @property
     def maximum_draw_down(self) -> float:
-        equity, maximum_equity, maximum_equity_timestamp = self.initial_capital, self.initial_capital, 0
+        equity, maximum_equity, maximum_equity_timestamp = (
+            self.initial_capital,
+            self.initial_capital,
+            0,
+        )
         maximum_draw_down, maximum_draw_down_duration = 0, 0
         for position in self.positions:
             draw_down = round(maximum_equity - equity + abs(position.draw_down), 2)
             maximum_draw_down = max(maximum_draw_down, draw_down)
 
-            position_exit_timestamp = position.exit_timestamp or position.current_timestamp
-            draw_down_duration = (position_exit_timestamp - maximum_equity_timestamp) / self.strategy.time_frame
-            maximum_draw_down_duration = max(maximum_draw_down_duration, draw_down_duration)
+            position_exit_timestamp = (
+                position.exit_timestamp or position.current_timestamp
+            )
+            draw_down_duration = (
+                position_exit_timestamp - maximum_equity_timestamp
+            ) / self.strategy.time_frame
+            maximum_draw_down_duration = max(
+                maximum_draw_down_duration, draw_down_duration
+            )
 
-            equity = round(equity + position.profit - position.paid_fee(self.fee_percentage), 2)
+            equity = round(
+                equity + position.profit - position.paid_fee(self.fee_percentage), 2
+            )
             maximum_equity = max(maximum_equity, equity)
             if equity == maximum_equity:
                 maximum_equity_timestamp = position.entry_timestamp
@@ -137,14 +157,16 @@ class Measures:
 
     @property
     def buy_and_hold(self) -> float:
-        quantity_round_factor = 10 ** self.symbol_info.quantity_precision
+        quantity_round_factor = 10**self.symbol_info.quantity_precision
 
         first_timestamp = self.positions[0].entry_timestamp
-        last_timestamp = self.positions[-1].exit_timestamp or self.positions[-1].current_timestamp
-        
+        last_timestamp = (
+            self.positions[-1].exit_timestamp or self.positions[-1].current_timestamp
+        )
+
         first_timestamp = first_timestamp // self.interval * self.interval
         last_timestamp = last_timestamp // self.interval * self.interval
-        
+
         first_timestamp = max(first_timestamp, self.candles_df.index[0])
         last_timestamp = min(last_timestamp, self.candles_df.index[-1])
 
@@ -171,20 +193,20 @@ class Measures:
         numerator = mean_pp - mean_rfp - mean_fp
         denominator = self.profit_percentages.std(ddof=1)
         ratio = np.round(numerator / denominator * np.sqrt(365), 2)
-        
+
         return ratio
 
     @property
-    def sortino_ratio(self) -> float:    
+    def sortino_ratio(self) -> float:
         neg_pp = self.profit_percentages[self.profit_percentages < 0]
-        
+
         mean_rfp = self.risk_free_percentage / len(self.positions)
         mean_fp = self.fee_percentage * 2
         mean_pp = self.profit_percentages.mean()
         numerator = mean_pp - mean_rfp - mean_fp
         denominator = neg_pp.std(ddof=1)
         ratio = np.round(numerator / denominator * np.sqrt(365), 2)
-        
+
         return ratio
 
     @property
@@ -201,7 +223,9 @@ class Measures:
 
     @property
     def winning_ratio(self) -> float:
-        return np.round(self.number_of_winning_trades / self.number_of_total_trades * 100, 2)
+        return np.round(
+            self.number_of_winning_trades / self.number_of_total_trades * 100, 2
+        )
 
     @property
     def average_trades(self) -> float:
@@ -246,7 +270,9 @@ class Measures:
         series = []
         for position in self.positions:
             draw_down = round(maximum_equity - equity + abs(position.draw_down), 2)
-            equity = round(equity + position.profit - position.paid_fee(self.fee_percentage), 2)
+            equity = round(
+                equity + position.profit - position.paid_fee(self.fee_percentage), 2
+            )
             maximum_equity = max(maximum_equity, equity)
 
             series.append(draw_down)
@@ -254,16 +280,28 @@ class Measures:
         return series
 
     def __assign_quantity(self):
-        quantity_round_factor = 10 ** self.symbol_info.quantity_precision
+        quantity_round_factor = 10**self.symbol_info.quantity_precision
 
         equities = [self.initial_capital]
         for position in self.positions:
             position.leverage = self.leverage
 
-            equity = equities[-1] if "compound" == self.margin_assignment_method else self.initial_capital
+            equity = (
+                equities[-1]
+                if "compound" == self.margin_assignment_method
+                else self.initial_capital
+            )
             equity = max(equity, 0)
-            quantity = equity / position.entry_price * position.entry_percentage / 100 * position.leverage
-            position.quantity = math.floor(quantity * quantity_round_factor) / quantity_round_factor
+            quantity = (
+                equity
+                / position.entry_price
+                * position.entry_percentage
+                / 100
+                * position.leverage
+            )
+            position.quantity = (
+                math.floor(quantity * quantity_round_factor) / quantity_round_factor
+            )
 
             profit = position.profit
             paid_fee = position.paid_fee(fee_percentage=self.fee_percentage)
@@ -276,65 +314,73 @@ class Measures:
             "\t- {:<64}{}\n"
             "\t- {:<64}{}\n"
             "\t- {:<64}{}\n\n"
-
             "\t- {:<64}{}\n"
             "\t- {:<64}{}\n\n"
-
             "\t- {:<64}{}\n"
             "\t- {:<64}{}\n"
             "\t- {:<64}{}\n\n"
-
             "\t- {:<64}{}\n"
             "\t- {:<64}{}\n\n"
-
             "\t- {:<64}{}\n\n"
-
             "\t- {:<64}{}\n"
             "\t- {:<64}{}\n\n"
-
             "\t- {:<64}{}\n"
             "\t- {:<64}{}\n"
             "\t- {:<64}{}\n"
             "\t- {:<64}{}\n\n"
-
             "\t- {:<64}{}\n"
             "\t- {:<64}{}\n"
             "\t- {:<64}{}\n"
             "\t- {:<64}{}\n\n"
-
             "\t- {:<64}{}\n"
             "\t- {:<64}{}\n\n"
         ).format(
-            "Days", self.days,
-            "Average bars in trade", self.average_bars_in_trade,
-            "Average bars in winning trade", self.average_bars_in_winning_trade,
-            "Average bars in losing trade", self.average_bars_in_losing_trade,
-
-            "Net profit", self.net_profit,
-            "Commission paid", self.commission_paid,
-
-            "Gross profit", self.gross_profit,
-            "Gross loss", self.gross_loss,
-            "Profit factor", self.profit_factor,
-
-            "Max run up", self.maximum_run_up,
-            "Max draw down", self.maximum_draw_down,
-
-            "Buy and hold", self.buy_and_hold,
-
-            "Sharpe ratio", self.sharpe_ratio,
-            "Sortino ratio", self.sortino_ratio,
-
-            "Number of total trades", self.number_of_total_trades,
-            "Number of winning trades", self.number_of_winning_trades,
-            "Number of losing trades", self.number_of_losing_trades,
-            "winning ratio", self.winning_ratio,
-
-            "Average trades", self.average_trades,
-            "Average winning trades", self.average_winning_trades,
-            "Average losing trades", self.average_losing_trades,
-            "Average win to average loss ratio", self.ratio_average_win_to_average_loss,
-
-            "Largest winning trade", self.largest_winning_trade,
-            "Largest losing trade", self.largest_losing_trade,
+            "Days",
+            self.days,
+            "Average bars in trade",
+            self.average_bars_in_trade,
+            "Average bars in winning trade",
+            self.average_bars_in_winning_trade,
+            "Average bars in losing trade",
+            self.average_bars_in_losing_trade,
+            "Net profit",
+            self.net_profit,
+            "Commission paid",
+            self.commission_paid,
+            "Gross profit",
+            self.gross_profit,
+            "Gross loss",
+            self.gross_loss,
+            "Profit factor",
+            self.profit_factor,
+            "Max run up",
+            self.maximum_run_up,
+            "Max draw down",
+            self.maximum_draw_down,
+            "Buy and hold",
+            self.buy_and_hold,
+            "Sharpe ratio",
+            self.sharpe_ratio,
+            "Sortino ratio",
+            self.sortino_ratio,
+            "Number of total trades",
+            self.number_of_total_trades,
+            "Number of winning trades",
+            self.number_of_winning_trades,
+            "Number of losing trades",
+            self.number_of_losing_trades,
+            "winning ratio",
+            self.winning_ratio,
+            "Average trades",
+            self.average_trades,
+            "Average winning trades",
+            self.average_winning_trades,
+            "Average losing trades",
+            self.average_losing_trades,
+            "Average win to average loss ratio",
+            self.ratio_average_win_to_average_loss,
+            "Largest winning trade",
+            self.largest_winning_trade,
+            "Largest losing trade",
+            self.largest_losing_trade,
         )

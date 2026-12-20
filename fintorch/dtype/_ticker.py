@@ -10,4 +10,8 @@ class Ticker:
 
     @property
     def datetime(self) -> datetime:
-        return datetime.fromtimestamp(self.timestamp) if self.timestamp is not None else None
+        return (
+            datetime.fromtimestamp(self.timestamp)
+            if self.timestamp is not None
+            else None
+        )

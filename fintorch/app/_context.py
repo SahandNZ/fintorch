@@ -8,19 +8,23 @@ from ..exchange import OnlineMarketData, OnlineExchange
 
 class Context:
     def __init__(
-            self,
-            symbols: List[str],
-            time_frames: List[TimeFrame],
-            online_exchange: OnlineExchange,
-            market_type: MarketType,
+        self,
+        symbols: List[str],
+        time_frames: List[TimeFrame],
+        online_exchange: OnlineExchange,
+        market_type: MarketType,
     ):
         self.__symbols: List[str] = symbols
         self.__time_frames: List[TimeFrame] = time_frames
         self.__online_exchange: OnlineExchange = online_exchange
         self.__market_type: MarketType = market_type
 
-        self.__pairs: List[Tuple[str, TimeFrame]] = list(itertools.product(self.symbols, self.time_frames))
-        self.__online_market_data: OnlineMarketData = getattr(self.online_exchange, str(market_type)).data
+        self.__pairs: List[Tuple[str, TimeFrame]] = list(
+            itertools.product(self.symbols, self.time_frames)
+        )
+        self.__online_market_data: OnlineMarketData = getattr(
+            self.online_exchange, str(market_type)
+        ).data
 
     @property
     def symbols(self) -> List[str]:
@@ -48,5 +52,7 @@ class Context:
 
     def refresh(self):
         minimum_time_frame = min([int(tf) for tf in self.time_frames])
-        current_open_timestamp = int(datetime.now().timestamp() // minimum_time_frame * minimum_time_frame)
+        current_open_timestamp = int(
+            datetime.now().timestamp() // minimum_time_frame * minimum_time_frame
+        )
         self.online_market_data.next(timestamp=current_open_timestamp)

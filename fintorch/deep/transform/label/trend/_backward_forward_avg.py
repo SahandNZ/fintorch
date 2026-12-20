@@ -8,12 +8,12 @@ from .....enum import TimeFrame
 
 class BackwardForwardAverageLabelTransform(BackwardForwardLabelTransform):
     def __init__(
-            self,
-            symbol: str,
-            time_frame: TimeFrame,
-            dim_sequence: int,
-            backward: int = 20,
-            forward: int = 20
+        self,
+        symbol: str,
+        time_frame: TimeFrame,
+        dim_sequence: int,
+        backward: int = 20,
+        forward: int = 20,
     ) -> None:
         super().__init__(
             name="Backward Forward Average",
@@ -25,15 +25,17 @@ class BackwardForwardAverageLabelTransform(BackwardForwardLabelTransform):
             backward=backward,
             forward=forward,
             classes=["UP", "DOWN"],
-            data_loader_kwargs={"batch_size": None, "batch_count": 2 ** 3},
+            data_loader_kwargs={"batch_size": None, "batch_count": 2**3},
             optimizer_kwargs={"lr": 1e-5},
             lr_scheduler_kwargs={},
-            trainer_kwargs={"epochs_count": 50}
+            trainer_kwargs={"epochs_count": 50},
         )
 
     def transform_df(self, df: pd.DataFrame) -> pd.DataFrame:
         window = self.backward + self.forward
-        df["backward-forward-avg"] = df.close.rolling(window=window).mean().shift(-self.forward)
+        df["backward-forward-avg"] = (
+            df.close.rolling(window=window).mean().shift(-self.forward)
+        )
         df["up"] = df["backward-forward-avg"].shift(1) <= df["backward-forward-avg"]
         df["label"] = np.where(np.isnan(df["backward-forward-avg"]), np.nan, df.up)
 

@@ -7,7 +7,13 @@ from fintorch.enum import TimeFrame
 def test_fold_boundaries_and_purge():
     start = int(datetime(2024, 1, 1, tzinfo=timezone.utc).timestamp())
     end = int(datetime(2024, 2, 3, tzinfo=timezone.utc).timestamp()) + 3600
-    cv = CrossValidation(TimeFrame.HOUR1, TimeFrame.DAY3, TimeFrame.DAY1, TimeFrame.DAY1, purge_seconds=7200)
+    cv = CrossValidation(
+        TimeFrame.HOUR1,
+        TimeFrame.DAY3,
+        TimeFrame.DAY1,
+        TimeFrame.DAY1,
+        purge_seconds=7200,
+    )
     folds = list(cv(start, end))
     assert folds
     for fold in folds:

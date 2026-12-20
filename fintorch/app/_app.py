@@ -8,12 +8,12 @@ from ..exchange import OnlineExchange
 
 class Application:
     def __init__(
-            self,
-            symbols: List[str],
-            time_frames: List[TimeFrame],
-            online_exchange: OnlineExchange,
-            market_type: MarketType,
-            executor
+        self,
+        symbols: List[str],
+        time_frames: List[TimeFrame],
+        online_exchange: OnlineExchange,
+        market_type: MarketType,
+        executor,
     ):
         self.__context = Context(
             symbols=symbols,

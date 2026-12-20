@@ -8,7 +8,9 @@ from ....dtype import Order, Position
 
 class BinanceFutureMarketTradeEndPoints(MarketTradeEndPoints):
     def __init__(self, api_key: str, secret_key: str = None, proxies: Dict = None):
-        https = BinanceFutureHttps(api_key=api_key, secret_key=secret_key, proxies=proxies)
+        https = BinanceFutureHttps(
+            api_key=api_key, secret_key=secret_key, proxies=proxies
+        )
         wss = BinanceFutureWss(api_key=api_key, secret_key=secret_key, proxies=proxies)
         super().__init__(https=https, wss=wss)
 

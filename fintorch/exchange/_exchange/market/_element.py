@@ -31,7 +31,7 @@ class MarketElement(ABC):
 
     def load_state_dict(self, state_dict: Dict) -> None:
         self.__timestamp = state_dict.get("timestamp")
-        
+
     def clear_state_dict(self) -> None:
         self.__timestamp = None
 
@@ -50,5 +50,5 @@ class MarketElement(ABC):
     def close(self, path: str):
         with open(path, "wb+") as file:
             pickle.dump(self.state_dict(), file)
-            
+
         self.clear_state_dict()

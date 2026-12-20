@@ -17,14 +17,18 @@ class Candle:
 
     @property
     def datetime(self) -> datetime:
-        return datetime.fromtimestamp(self.timestamp) if self.timestamp is not None else None
+        return (
+            datetime.fromtimestamp(self.timestamp)
+            if self.timestamp is not None
+            else None
+        )
 
     @staticmethod
     def to_dataframe(candles: List) -> pd.DataFrame:
         data = [candle.to_list() for candle in candles]
-        columns = ['timestamp', 'open', 'high', 'low', 'close', 'volume', 'trade']
+        columns = ["timestamp", "open", "high", "low", "close", "volume", "trade"]
         df = pd.DataFrame(data=data, columns=columns)
-        df = df.set_index('timestamp')
+        df = df.set_index("timestamp")
 
         return df
 
@@ -47,7 +51,15 @@ class Candle:
         return instance
 
     def to_list(self):
-        return [self.timestamp, self.open, self.high, self.low, self.close, self.volume, self.trade]
+        return [
+            self.timestamp,
+            self.open,
+            self.high,
+            self.low,
+            self.close,
+            self.volume,
+            self.trade,
+        ]
 
     def is_touched(self, price: float) -> bool:
         return self.low <= price <= self.high

@@ -19,16 +19,16 @@ from ...utils.timestamp import ceil_timestamp, floor_timestamp
 
 class Transform(Component):
     def __init__(
-            self,
-            name: str,
-            short_name: str,
-            description: str,
-            symbol: str,
-            time_frame: TimeFrame,
-            dim_sequence: int,
-            dim_feature: int,
-            look_back: int,
-            look_ahead: int
+        self,
+        name: str,
+        short_name: str,
+        description: str,
+        symbol: str,
+        time_frame: TimeFrame,
+        dim_sequence: int,
+        dim_feature: int,
+        look_back: int,
+        look_ahead: int,
     ):
         super().__init__(name=name, short_name=short_name, description=description)
         self.__symbol: str = symbol
@@ -42,14 +42,16 @@ class Transform(Component):
         self.__read_only: bool = False
         self.__rewrite_timestamp_to_sf: bool = False
 
-        self.__static_hash: int = static_list_hash([
-            self.short_name,
-            self.symbol,
-            int(self.time_frame * 1000),
-            self.dim_sequence,
-            self.look_back,
-            self.look_ahead
-        ])
+        self.__static_hash: int = static_list_hash(
+            [
+                self.short_name,
+                self.symbol,
+                int(self.time_frame * 1000),
+                self.dim_sequence,
+                self.look_back,
+                self.look_ahead,
+            ]
+        )
 
     @property
     def symbol(self) -> str:
@@ -90,7 +92,7 @@ class Transform(Component):
     def remove(self) -> None:
         if os.path.exists(self.path):
             os.remove(self.path)
-        
+
     def open(self, read_only: bool = False) -> None:
         try:
             with open(self.path, "rb") as file:
@@ -133,10 +135,10 @@ class Transform(Component):
         return timestamps
 
     def prepare_sf(
-            self,
-            dc: DataCollection,
-            timestamps: Union[List[int], None] = None,
-            progress: Union[Progress, None] = None
+        self,
+        dc: DataCollection,
+        timestamps: Union[List[int], None] = None,
+        progress: Union[Progress, None] = None,
     ) -> None:
         if timestamps is None:
             timestamps = self.get_timestamps(dc=dc)
@@ -169,10 +171,15 @@ class Transform(Component):
 
         return sf_values
 
-    def transform_sf(self, dc: DataCollection, timestamps: List[int]) -> Generator[np.ndarray, None, None]:
+    def transform_sf(
+        self, dc: DataCollection, timestamps: List[int]
+    ) -> Generator[np.ndarray, None, None]:
         for timestamp in timestamps:
             shifted_timestamp = self._shift_timestamp(timestamp=timestamp)
-            sf = self.timestamp_to_sf.get(shifted_timestamp, np.zeros((self.dim_sequence, self.dim_feature)) * np.nan)
+            sf = self.timestamp_to_sf.get(
+                shifted_timestamp,
+                np.zeros((self.dim_sequence, self.dim_feature)) * np.nan,
+            )
             if not self._is_sf_valid(dc=dc, timestamp=shifted_timestamp, sf=sf):
                 sf = self._transform_dc_to_sf(dc=dc, timestamp=shifted_timestamp)
                 self.timestamp_to_sf[shifted_timestamp] = sf

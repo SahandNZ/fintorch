@@ -12,9 +12,9 @@ class ActiveLimitToggleStrategy(Strategy):
             short_name="AL-TOG",
             module=module,
             indicators=["trend", "bmax", "bmin"],
-            height_ratios=[1]
+            height_ratios=[1],
         )
-        
+
         self.entry_order: Order = None
         self.take_profit_order: Order = None
         self.stop_loss_order: Order = None
@@ -27,7 +27,7 @@ class ActiveLimitToggleStrategy(Strategy):
             side = self.df.side.iloc[-1]
             if np.isnan(side):
                 return
-            
+
             bmax, bmin = self.df.bmax.iloc[-1], self.df.bmin.iloc[-1]
             limit = bmin if 1 == side else bmax
 
@@ -40,43 +40,52 @@ class ActiveLimitToggleStrategy(Strategy):
                 self.take_profit_order = None
             if self.stop_loss_order not in open_orders:
                 self.stop_loss_order = None
-                
-                
+
             # update take profit order (Head to Head order)
             if position.is_open and position.profit_percentage <= -3.3:
                 head_to_head_price = position.entry_price
-                if not self.is_head_to_head_done and self.take_profit_order.price != head_to_head_price:
+                if (
+                    not self.is_head_to_head_done
+                    and self.take_profit_order.price != head_to_head_price
+                ):
                     self.is_head_to_head_done = True
-                    self.future.trade.cancel_order(symbol=self.symbol, order_id=self.take_profit_order.id)
+                    self.future.trade.cancel_order(
+                        symbol=self.symbol, order_id=self.take_profit_order.id
+                    )
                     self.future.trade.set_exit_order(
                         position=position,
                         percentage=100,
                         price=head_to_head_price,
-                        comment="Take Profit"
+                        comment="Take Profit",
                     )
 
             # update stop loss order (Risk Free order)
             if position.is_open and 5 <= position.profit_percentage:
-                risk_free_price = position.entry_price * (1 + int(position.side) * 0.025)
-                if not self.is_risk_free_done and self.stop_loss_order.stop_price != risk_free_price:
+                risk_free_price = position.entry_price * (
+                    1 + int(position.side) * 0.025
+                )
+                if (
+                    not self.is_risk_free_done
+                    and self.stop_loss_order.stop_price != risk_free_price
+                ):
                     self.is_risk_free_done = True
-                    self.future.trade.cancel_order(symbol=self.symbol, order_id=self.stop_loss_order.id)
+                    self.future.trade.cancel_order(
+                        symbol=self.symbol, order_id=self.stop_loss_order.id
+                    )
                     self.stop_loss_order = self.future.trade.set_exit_order(
                         position=position,
                         percentage=100,
                         stop_price=risk_free_price,
-                        comment="Stop Loss"
+                        comment="Stop Loss",
                     )
 
-            # update entry and exit orders 
+            # update entry and exit orders
             if position.side != side:
                 # there is an open position
                 if position.is_open:
                     if 0 < position.profit_percentage:
                         self.future.trade.set_exit_order(
-                            position=position,
-                            percentage=100,
-                            comment="Market Exit"
+                            position=position, percentage=100, comment="Market Exit"
                         )
 
                 # there is no open position
@@ -87,24 +96,27 @@ class ActiveLimitToggleStrategy(Strategy):
                             side=side,
                             percentage=100,
                             price=limit,
-                            comment="Limit Entry"
+                            comment="Limit Entry",
                         )
-                        
-                    if self.entry_order is not None and (self.entry_order.side != side or self.entry_order.price != limit):
-                        self.future.trade.cancel_order(symbol=self.symbol, order_id=self.entry_order.id)
+
+                    if self.entry_order is not None and (
+                        self.entry_order.side != side or self.entry_order.price != limit
+                    ):
+                        self.future.trade.cancel_order(
+                            symbol=self.symbol, order_id=self.entry_order.id
+                        )
                         self.entry_order = self.future.trade.set_entry_order(
                             symbol=self.symbol,
                             side=side,
                             percentage=100,
                             price=limit,
-                            comment="Limit Entry"
+                            comment="Limit Entry",
                         )
-                        
 
     def on_opened_position(self, position: Position) -> None:
         self.is_risk_free_done = False
-        self.is_head_to_head_done = False 
-        
+        self.is_head_to_head_done = False
+
         take_profit_price = position.entry_price * (1 + int(position.side) * 0.1)
         stop_loss_price = position.entry_price * (1 - int(position.side) * 0.1)
 
@@ -112,12 +124,12 @@ class ActiveLimitToggleStrategy(Strategy):
             position=position,
             percentage=100,
             price=take_profit_price,
-            comment="Take Profit"
+            comment="Take Profit",
         )
-        
+
         self.stop_loss_order = self.future.trade.set_exit_order(
             position=position,
             percentage=100,
             stop_price=stop_loss_price,
-            comment="Stop Loss"
+            comment="Stop Loss",
         )

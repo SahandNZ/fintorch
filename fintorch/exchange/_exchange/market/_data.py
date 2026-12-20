@@ -44,7 +44,9 @@ class MarketData(MarketElement, ABC):
     def get_candles_dataframe(self, symbol: str, time_frame: TimeFrame) -> pd.DataFrame:
         raise NotImplementedError()
 
-    def get_data_collection(self, symbols: List[str], time_frames: List[TimeFrame]) -> DataCollection:
+    def get_data_collection(
+        self, symbols: List[str], time_frames: List[TimeFrame]
+    ) -> DataCollection:
         dc = DataCollection()
         for symbol in symbols:
             symbol_info = self.get_symbol_info(symbol=symbol)

@@ -25,22 +25,28 @@ def ceil_timestamp(timestamp: int, time_frame: TimeFrame) -> int:
 
 
 def create_timestamps(
-        start_date: Union[str, datetime],
-        stop_date: Union[str, datetime],
-        time_frame: TimeFrame
+    start_date: Union[str, datetime],
+    stop_date: Union[str, datetime],
+    time_frame: TimeFrame,
 ) -> List[int]:
-    start_timestamp = floor_timestamp(timestamp=to_timestamp(date=start_date), time_frame=time_frame)
-    stop_timestamp = ceil_timestamp(timestamp=to_timestamp(date=stop_date), time_frame=time_frame)
+    start_timestamp = floor_timestamp(
+        timestamp=to_timestamp(date=start_date), time_frame=time_frame
+    )
+    stop_timestamp = ceil_timestamp(
+        timestamp=to_timestamp(date=stop_date), time_frame=time_frame
+    )
     return list(range(start_timestamp, stop_timestamp, int(time_frame)))
 
 
 def create_timestamp_chunks(
-        start_date: Union[str, datetime],
-        stop_date: Union[str, datetime],
-        time_frame: TimeFrame,
-        divisions_count: int
+    start_date: Union[str, datetime],
+    stop_date: Union[str, datetime],
+    time_frame: TimeFrame,
+    divisions_count: int,
 ) -> List[List[int]]:
-    timestamps = create_timestamps(start_date=start_date, stop_date=stop_date, time_frame=time_frame)
+    timestamps = create_timestamps(
+        start_date=start_date, stop_date=stop_date, time_frame=time_frame
+    )
 
     if divisions_count <= 0:
         raise ValueError("divisions_count must be positive")
@@ -52,7 +58,7 @@ def create_timestamp_chunks(
     step = math.ceil(len(timestamps) / divisions_count)
     for start_index in range(0, len(timestamps), step):
         stop_index = start_index + step
-        division = timestamps[start_index: stop_index]
+        division = timestamps[start_index:stop_index]
         divisions.append(division)
 
     return divisions

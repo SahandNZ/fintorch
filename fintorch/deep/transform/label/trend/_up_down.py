@@ -11,13 +11,13 @@ class UpDownLabelTransform(LabelTransform):
             name="Up-Down",
             short_name="Up-Down",
             description="This labeling method compares the current close price with the current open price "
-                        "to assign trend labels to the data.",
+            "to assign trend labels to the data.",
             symbol=symbol,
             time_frame=time_frame,
             dim_sequence=dim_sequence,
             look_ahead=1,
             look_back=0,
-            classes=["UP", "DOWN"]
+            classes=["UP", "DOWN"],
         )
 
     def transform_df(self, df: pd.DataFrame) -> pd.DataFrame:

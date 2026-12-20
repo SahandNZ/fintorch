@@ -6,7 +6,9 @@ from fintorch.enum import TimeFrame
 # Directories
 USER_HOME_DIR = os.path.expanduser("~")
 FINTORCH_ROOT_DIR = pathlib.Path(__file__).parent.parent.resolve()
-FINTORCH_DATA_DIR = os.environ.get("FINTORCH_DATA_DIR", os.path.join(USER_HOME_DIR, "Data"))
+FINTORCH_DATA_DIR = os.environ.get(
+    "FINTORCH_DATA_DIR", os.path.join(USER_HOME_DIR, "Data")
+)
 FINTORCH_TEMP_DIR = os.path.join(FINTORCH_ROOT_DIR, "tmp")
 FINTORCH_DEEP_DIR = os.path.join(FINTORCH_DATA_DIR, "deep")
 FINTORCH_SIMULATION_DIR = os.path.join(FINTORCH_DATA_DIR, "engine")

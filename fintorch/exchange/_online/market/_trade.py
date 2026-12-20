@@ -7,7 +7,6 @@ from ....enum import MarketType, OrderSide
 
 
 class OnlineMarketTrade(MarketTrade):
-
     def __init__(self, api: API, market_type: MarketType):
         super().__init__(market_type=market_type)
         self.__api: API = api
@@ -31,35 +30,35 @@ class OnlineMarketTrade(MarketTrade):
         raise NotImplementedError()
 
     def set_order(
-            self,
-            symbol: str,
-            side: OrderSide,
-            percentage: float,
-            reduce_only: bool,
-            price: Union[float, None] = None,
-            stop_price: Union[float, None] = None,
-            comment: Union[str, None] = None
+        self,
+        symbol: str,
+        side: OrderSide,
+        percentage: float,
+        reduce_only: bool,
+        price: Union[float, None] = None,
+        stop_price: Union[float, None] = None,
+        comment: Union[str, None] = None,
     ) -> Order:
         raise NotImplementedError()
 
     def set_entry_order(
-            self,
-            symbol: str,
-            side: OrderSide,
-            percentage: float,
-            price: Union[float, None] = None,
-            stop_price: Union[float, None] = None,
-            comment: Union[str, None] = None
+        self,
+        symbol: str,
+        side: OrderSide,
+        percentage: float,
+        price: Union[float, None] = None,
+        stop_price: Union[float, None] = None,
+        comment: Union[str, None] = None,
     ) -> Order:
         raise NotImplementedError()
 
     def set_exit_order(
-            self,
-            position: Position,
-            percentage: float,
-            price: Union[float, None] = None,
-            stop_price: Union[float, None] = None,
-            comment: Union[str, None] = None
+        self,
+        position: Position,
+        percentage: float,
+        price: Union[float, None] = None,
+        stop_price: Union[float, None] = None,
+        comment: Union[str, None] = None,
     ) -> Order:
         raise NotImplementedError()
 

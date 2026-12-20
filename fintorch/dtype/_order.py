@@ -46,7 +46,11 @@ class Order:
 
     @property
     def activated_datetime(self) -> datetime:
-        return datetime.fromtimestamp(self.activated_timestamp) if self.activated_timestamp is not None else None
+        return (
+            datetime.fromtimestamp(self.activated_timestamp)
+            if self.activated_timestamp is not None
+            else None
+        )
 
     @property
     def is_activated(self) -> bool:
@@ -54,11 +58,19 @@ class Order:
 
     @property
     def filled_datetime(self) -> datetime:
-        return datetime.fromtimestamp(self.filled_timestamp) if self.filled_timestamp is not None else None
+        return (
+            datetime.fromtimestamp(self.filled_timestamp)
+            if self.filled_timestamp is not None
+            else None
+        )
 
     @property
     def cancel_datetime(self) -> datetime:
-        return datetime.fromtimestamp(self.canceled_timestamp) if self.canceled_timestamp is not None else None
+        return (
+            datetime.fromtimestamp(self.canceled_timestamp)
+            if self.canceled_timestamp is not None
+            else None
+        )
 
     @property
     def close_timestamp(self) -> float:
@@ -66,26 +78,43 @@ class Order:
 
     @property
     def close_datetime(self) -> datetime:
-        return datetime.fromtimestamp(self.close_timestamp) if self.close_timestamp is not None else None
+        return (
+            datetime.fromtimestamp(self.close_timestamp)
+            if self.close_timestamp is not None
+            else None
+        )
 
     def __str__(self):
-        return ("Order {} {}\n"
-                "\t- {:<32}{}\n"
-                "\t- {:<32}{}\n"
-                "\t- {:<32}{}\n"
-                "\t- {:<32}{}\n"
-                "\t- {:<32}{}\n"
-                "\t- {:<32}{}\n"
-                "\t- {:<32}{}\n"
-                "\t- {:<32}{}\n"
-                "\t- {:<32}{}\n"
-                .format(self.symbol, str(self.type),
-                        "Date", self.datetime,
-                        "Side", self.side,
-                        "Quantity", self.quantity,
-                        "Price", self.price,
-                        "Stop Price", self.stop_price,
-                        "Activated Date", self.activated_datetime,
-                        "Fill Date", self.filled_datetime,
-                        "Fill Price", self.filled_price,
-                        "Cancel Date", self.cancel_datetime))
+        return (
+            "Order {} {}\n"
+            "\t- {:<32}{}\n"
+            "\t- {:<32}{}\n"
+            "\t- {:<32}{}\n"
+            "\t- {:<32}{}\n"
+            "\t- {:<32}{}\n"
+            "\t- {:<32}{}\n"
+            "\t- {:<32}{}\n"
+            "\t- {:<32}{}\n"
+            "\t- {:<32}{}\n".format(
+                self.symbol,
+                str(self.type),
+                "Date",
+                self.datetime,
+                "Side",
+                self.side,
+                "Quantity",
+                self.quantity,
+                "Price",
+                self.price,
+                "Stop Price",
+                self.stop_price,
+                "Activated Date",
+                self.activated_datetime,
+                "Fill Date",
+                self.filled_datetime,
+                "Fill Price",
+                self.filled_price,
+                "Cancel Date",
+                self.cancel_datetime,
+            )
+        )

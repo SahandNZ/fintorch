@@ -18,7 +18,7 @@ class ActiveMarketTrailingStopLossStrategy(Strategy):
             short_name="TSL",
             module=module,
             indicators=[],
-            height_ratios=[1]
+            height_ratios=[1],
         )
 
         self.offset: float = 0.0075
@@ -55,39 +55,46 @@ class ActiveMarketTrailingStopLossStrategy(Strategy):
             df = self.interval_df
             side = position.side
             current_stop_loss_price = self.stop_loss_order.stop_price
-            new_stop_loss_price = df.long.iloc[-1] if PositionSide.LONG == position.side else df.short.iloc[-1]
+            new_stop_loss_price = (
+                df.long.iloc[-1]
+                if PositionSide.LONG == position.side
+                else df.short.iloc[-1]
+            )
 
             if current_stop_loss_price * side < new_stop_loss_price * side:
                 # print("Previous stop order was canceled and new stop order submitted!")
-                self.future.trade.cancel_order(symbol=self.symbol, order_id=self.stop_loss_order.id)
+                self.future.trade.cancel_order(
+                    symbol=self.symbol, order_id=self.stop_loss_order.id
+                )
                 self.stop_loss_order = self.future.trade.set_exit_order(
                     position=position,
                     percentage=100,
                     stop_price=new_stop_loss_price,
-                    comment="TR-SL"
+                    comment="TR-SL",
                 )
 
     def on_new_candle(self) -> None:
         if 0 < len(self.df):
             side = self.df.side.iloc[-1]
             position = self.future.trade.get_position(symbol=self.symbol)
-            
+
             if np.isnan(side).any():
-                raise NanInSideColumnException("NaN or Inf values found in side column of dataframe.")
+                raise NanInSideColumnException(
+                    "NaN or Inf values found in side column of dataframe."
+                )
 
             if not position.is_open and position.side != side:
                 self.future.trade.set_entry_order(
-                    symbol=self.symbol,
-                    side=side,
-                    percentage=100,
-                    comment="Entry"
+                    symbol=self.symbol, side=side, percentage=100, comment="Entry"
                 )
 
     def on_opened_position(self, position: Position) -> None:
-        stop_loss_price = position.entry_price * (1 - int(position.side) * self.init_stop_loss_rate)
+        stop_loss_price = position.entry_price * (
+            1 - int(position.side) * self.init_stop_loss_rate
+        )
         self.stop_loss_order = self.future.trade.set_exit_order(
             position=position,
             percentage=100,
             stop_price=stop_loss_price,
-            comment="TR-SL"
+            comment="TR-SL",
         )

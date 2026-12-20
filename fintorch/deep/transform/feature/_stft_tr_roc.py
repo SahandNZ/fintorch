@@ -6,7 +6,13 @@ from ....utils.preprocess import remove_price_dependency, remove_noise_fft
 
 
 class StftTrRocFeatureTransform(FeatureTransform):
-    def __init__(self, symbol: str, time_frame: TimeFrame, dim_sequence: int, muting_percentage: int = 95):
+    def __init__(
+        self,
+        symbol: str,
+        time_frame: TimeFrame,
+        dim_sequence: int,
+        muting_percentage: int = 95,
+    ):
         super().__init__(
             name="Short Term Fourier Transform of True Range and Rate of Change",
             short_name="STFT",

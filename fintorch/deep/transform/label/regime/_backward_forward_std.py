@@ -8,12 +8,12 @@ from .....enum import TimeFrame
 
 class BackwardForwardStdLabelTransform(BackwardForwardLabelTransform):
     def __init__(
-            self,
-            symbol: str,
-            time_frame: TimeFrame,
-            dim_sequence: int,
-            backward: int = 10,
-            forward: int = 10
+        self,
+        symbol: str,
+        time_frame: TimeFrame,
+        dim_sequence: int,
+        backward: int = 10,
+        forward: int = 10,
     ) -> None:
         super().__init__(
             name="Backward Forward Std",
@@ -24,11 +24,15 @@ class BackwardForwardStdLabelTransform(BackwardForwardLabelTransform):
             dim_sequence=dim_sequence,
             backward=backward,
             forward=forward,
-            classes=["Range", "Trend"]
+            classes=["Range", "Trend"],
         )
 
     def transform_df(self, df: pd.DataFrame) -> pd.DataFrame:
-        df["backward-forward-std"] = df.close.rolling(window=self.backward + self.forward).std().shift(-self.forward)
+        df["backward-forward-std"] = (
+            df.close.rolling(window=self.backward + self.forward)
+            .std()
+            .shift(-self.forward)
+        )
         df["trend"] = df["backward-forward-std"].mean() <= df["backward-forward-std"]
         df["label"] = np.where(np.isnan(df["backward-forward-std"]), np.nan, df.trend)
 

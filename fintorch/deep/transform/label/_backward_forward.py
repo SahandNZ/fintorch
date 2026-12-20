@@ -7,20 +7,20 @@ from ....enum import TimeFrame
 
 class BackwardForwardLabelTransform(LabelTransform, ABC):
     def __init__(
-            self,
-            name: str,
-            short_name: str,
-            description: str,
-            symbol: str,
-            time_frame: TimeFrame,
-            dim_sequence: int,
-            backward: int,
-            forward: int,
-            classes: list[str],
-            data_loader_kwargs: Dict[str, Any],
-            optimizer_kwargs: Dict[str, Any],
-            lr_scheduler_kwargs: Dict[str, Any],
-            trainer_kwargs: Dict[str, Any],
+        self,
+        name: str,
+        short_name: str,
+        description: str,
+        symbol: str,
+        time_frame: TimeFrame,
+        dim_sequence: int,
+        backward: int,
+        forward: int,
+        classes: list[str],
+        data_loader_kwargs: Dict[str, Any],
+        optimizer_kwargs: Dict[str, Any],
+        lr_scheduler_kwargs: Dict[str, Any],
+        trainer_kwargs: Dict[str, Any],
     ):
         super().__init__(
             name=name,
@@ -35,7 +35,7 @@ class BackwardForwardLabelTransform(LabelTransform, ABC):
             data_loader_kwargs=data_loader_kwargs,
             optimizer_kwargs=optimizer_kwargs,
             lr_scheduler_kwargs=lr_scheduler_kwargs,
-            trainer_kwargs=trainer_kwargs
+            trainer_kwargs=trainer_kwargs,
         )
 
         self.__backward: int = backward

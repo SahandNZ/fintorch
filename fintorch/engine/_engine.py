@@ -24,7 +24,9 @@ class Engine(ABC):
         self.__strategy: Strategy = strategy
         self.__clock: Clock = clock
 
-        self.__directory = os.path.join(FINTORCH_ENGINE_DIR, "simulation", str(self.strategy.static_hash))
+        self.__directory = os.path.join(
+            FINTORCH_ENGINE_DIR, "simulation", str(self.strategy.static_hash)
+        )
 
     @property
     def exchange(self) -> Exchange:
@@ -54,8 +56,12 @@ class Engine(ABC):
         # share properties between exchange and strategy
         self.strategy.exchange = self.exchange
         self.strategy.interval = self.clock.interval
-        self.exchange.future.trade.opened_position_event.add(self.strategy.on_opened_position)
-        self.exchange.future.trade.closed_position_event.add(self.strategy.on_closed_position)
+        self.exchange.future.trade.opened_position_event.add(
+            self.strategy.on_opened_position
+        )
+        self.exchange.future.trade.closed_position_event.add(
+            self.strategy.on_closed_position
+        )
 
         return self
 
@@ -73,17 +79,19 @@ class Engine(ABC):
         self.clock.close(directory=self.directory)
 
     def calculate_measures(
-            self,
-            start_date: Union[str, datetime],
-            stop_date: Union[str, datetime],
-            leverage: int = 1,
-            initial_capital: int = 1000,
-            margin_assignment_method: str = "cumulative"
+        self,
+        start_date: Union[str, datetime],
+        stop_date: Union[str, datetime],
+        leverage: int = 1,
+        initial_capital: int = 1000,
+        margin_assignment_method: str = "cumulative",
     ) -> Measures:
         start_timestamp = to_timestamp(date=start_date)
         stop_timestamp = to_timestamp(date=stop_date)
 
-        positions = self.exchange.future.trade.get_positions_history(symbol=self.strategy.symbol)
+        positions = self.exchange.future.trade.get_positions_history(
+            symbol=self.strategy.symbol
+        )
         filtered_position = []
         for position in positions:
             if start_timestamp <= position.entry_timestamp <= stop_timestamp:
@@ -96,29 +104,33 @@ class Engine(ABC):
             positions=filtered_position,
             leverage=leverage,
             initial_capital=initial_capital,
-            margin_assignment_method=margin_assignment_method
+            margin_assignment_method=margin_assignment_method,
         )
 
         return measures
 
     def draw_positions_plot(
-            self,
-            dc: DataCollection,
-            start_date: Union[str, datetime],
-            stop_date: Union[str, datetime],
-            look_back: int = 50,
-            look_ahead: int = 50,
+        self,
+        dc: DataCollection,
+        start_date: Union[str, datetime],
+        stop_date: Union[str, datetime],
+        look_back: int = 50,
+        look_ahead: int = 50,
     ) -> Generator[Tuple[plt.Figure, plt.Axes, pd.DataFrame], None, None]:
         start_timestamp = to_timestamp(date=start_date)
         stop_timestamp = to_timestamp(date=stop_date)
 
-        positions = self.exchange.future.trade.get_positions_history(symbol=self.strategy.symbol)
+        positions = self.exchange.future.trade.get_positions_history(
+            symbol=self.strategy.symbol
+        )
         for position in positions:
             entry_timestamp = position.entry_timestamp
             exit_timestamp = position.exit_timestamp or position.current_timestamp
 
             if start_timestamp <= entry_timestamp and exit_timestamp < stop_timestamp:
-                exit_orders = self.exchange.future.trade.get_exit_orders(position=position)
+                exit_orders = self.exchange.future.trade.get_exit_orders(
+                    position=position
+                )
 
                 # draw candlestick, indicators, and position plot
                 fig, ohlc_ax, df = self.strategy.draw_candlestick_and_indicators_plot(
@@ -126,28 +138,30 @@ class Engine(ABC):
                     position=position,
                     interval=self.clock.interval,
                     look_back=look_back,
-                    look_ahead=look_ahead
+                    look_ahead=look_ahead,
                 )
 
                 # draw position and exit orders
-                draw_position_and_orders(ohlc_ax=ohlc_ax, df=df, position=position, exit_orders=exit_orders)
+                draw_position_and_orders(
+                    ohlc_ax=ohlc_ax, df=df, position=position, exit_orders=exit_orders
+                )
 
                 yield fig, ohlc_ax, df
 
     def show_positions_plot(
-            self,
-            dc: DataCollection,
-            start_date: Union[str, datetime],
-            stop_date: Union[str, datetime],
-            look_back: int = 50,
-            look_ahead: int = 50,
+        self,
+        dc: DataCollection,
+        start_date: Union[str, datetime],
+        stop_date: Union[str, datetime],
+        look_back: int = 50,
+        look_ahead: int = 50,
     ) -> None:
         fig_generator = self.draw_positions_plot(
             dc=dc,
             start_date=start_date,
             stop_date=stop_date,
             look_back=look_back,
-            look_ahead=look_ahead
+            look_ahead=look_ahead,
         )
         for _, _, _ in fig_generator:
             plt.show()

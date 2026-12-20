@@ -14,22 +14,24 @@ from ...utils.hash import static_list_hash
 
 class TimeFrameSequenceFeatureDataset(Dataset):
     def __init__(
-            self,
-            feature_symbol: str,
-            feature_time_frames: List[TimeFrame],
-            feature_transform_kwargs: Dict,
-            feature_transform_type: Type[FeatureTransform],
-            label_symbol: str,
-            label_time_frame: TimeFrame,
-            label_transform_kwargs: Dict,
-            label_transform_type: Type[LabelTransform],
+        self,
+        feature_symbol: str,
+        feature_time_frames: List[TimeFrame],
+        feature_transform_kwargs: Dict,
+        feature_transform_type: Type[FeatureTransform],
+        label_symbol: str,
+        label_time_frame: TimeFrame,
+        label_transform_kwargs: Dict,
+        label_transform_type: Type[LabelTransform],
     ) -> None:
         super().__init__()
 
         feature_transforms = []
         ft_kwargs = feature_transform_kwargs.copy()
         for feature_time_frame in feature_time_frames:
-            ft_kwargs.update({"symbol": feature_symbol, "time_frame": feature_time_frame})
+            ft_kwargs.update(
+                {"symbol": feature_symbol, "time_frame": feature_time_frame}
+            )
             feature_transform = call_with_dict(feature_transform_type, ft_kwargs)
             feature_transforms.append(feature_transform)
 
@@ -37,10 +39,15 @@ class TimeFrameSequenceFeatureDataset(Dataset):
         lt_kwargs.update({"symbol": label_symbol, "time_frame": label_time_frame})
         label_transform = call_with_dict(label_transform_type, lt_kwargs)
 
-        static_hash = static_list_hash([
-            *[feature_transform.static_hash for feature_transform in feature_transforms],
-            label_transform.static_hash
-        ])
+        static_hash = static_list_hash(
+            [
+                *[
+                    feature_transform.static_hash
+                    for feature_transform in feature_transforms
+                ],
+                label_transform.static_hash,
+            ]
+        )
 
         self._feature_transforms: List[FeatureTransform] = feature_transforms
         self._label_transform: LabelTransform = label_transform

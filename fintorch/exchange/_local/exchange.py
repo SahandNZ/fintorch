@@ -11,7 +11,11 @@ class LocalExchange(Exchange):
         name = f"Local {online_exchange.name.split(' ')[1]} Exchange"
         account = None
         spot = None
-        future = LocalMarket(online_exchange=online_exchange, interval=interval, market_type=MarketType.FUTURE)
+        future = LocalMarket(
+            online_exchange=online_exchange,
+            interval=interval,
+            market_type=MarketType.FUTURE,
+        )
         super().__init__(name=name, account=account, spot=spot, future=future)
 
     def next(self, timestamp: int) -> None:

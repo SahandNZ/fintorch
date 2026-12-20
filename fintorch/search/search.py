@@ -6,7 +6,12 @@ from fintorch.search.result import SearchResult
 
 
 class Search(ABC):
-    def __init__(self, parameters: List[SearchParameter], objective_function: Callable, maximize: bool):
+    def __init__(
+        self,
+        parameters: List[SearchParameter],
+        objective_function: Callable,
+        maximize: bool,
+    ):
         self.__parameters: List[SearchParameter] = parameters
         self.__objective_function: Callable = objective_function
         self.__maximize: bool = maximize
@@ -25,7 +30,9 @@ class Search(ABC):
 
     def search(self) -> List[SearchResult]:
         results = self._search()
-        results = sorted(results, key=lambda result: result.objective, reverse=self.maximize)
+        results = sorted(
+            results, key=lambda result: result.objective, reverse=self.maximize
+        )
         return results
 
     @abstractmethod

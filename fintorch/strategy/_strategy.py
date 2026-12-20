@@ -22,19 +22,21 @@ from ..utils.timestamp import floor_timestamp, ceil_timestamp
 
 class Strategy(Component, ABC):
     def __init__(
-            self,
-            name: str,
-            short_name: str,
-            module: Module,
-            indicators: List[str],
-            height_ratios: List[int]
+        self,
+        name: str,
+        short_name: str,
+        module: Module,
+        indicators: List[str],
+        height_ratios: List[int],
     ):
         super().__init__(name=name, short_name=short_name, description="")
         self.__module: Module = module
         self.__indicators: List[str] = ["side", "bmax", "bmin"] + indicators
         self.__height_ratios: List[int] = height_ratios
 
-        self.__static_hash: int = static_list_hash([self.short_name, self.module.static_hash])
+        self.__static_hash: int = static_list_hash(
+            [self.short_name, self.module.static_hash]
+        )
 
         # engine related properties
         self.exchange: Union[Exchange, None] = None
@@ -96,16 +98,19 @@ class Strategy(Component, ABC):
         df.insert(0, "datetime", [datetime.fromtimestamp(ts) for ts in df.index])
 
         y_hat_dict = self.module.predict(timestamps=df.index, dc=dc)
-        df["trend"] = [np.argmax(y_hat) if not np.isnan(y_hat).max() else np.nan for y_hat in y_hat_dict.values()]
+        df["trend"] = [
+            np.argmax(y_hat) if not np.isnan(y_hat).max() else np.nan
+            for y_hat in y_hat_dict.values()
+        ]
         df["side"] = np.where(1 == df.trend, 1, np.where(0 == df.trend, -1, np.nan))
         df["toggle"] = df.side.diff()
 
         df["bmax"] = df.high.rolling(window=5).max()
         df["bmin"] = df.low.rolling(window=5).min()
-        
+
         # drop nan values in side column
         df = df.drop(df[np.isnan(df.side)].index)
-        
+
         timestamps = df.index.to_series()
         has_missing_candle = self.time_frame != timestamps.diff().dropna()
         if has_missing_candle.any():
@@ -150,16 +155,22 @@ class Strategy(Component, ABC):
         self.load_state_dict(state_dict=state_dict)
 
     def next(self, timestamp: int) -> None:
-        current_open_timestamp = floor_timestamp(timestamp=timestamp, time_frame=self.time_frame)
+        current_open_timestamp = floor_timestamp(
+            timestamp=timestamp, time_frame=self.time_frame
+        )
         previous_open_timestamp = current_open_timestamp - int(self.time_frame)
         if previous_open_timestamp not in self.__processed_df.index:
             time_frames = self.time_frames + [self.interval]
-            dc = self.future.data.get_data_collection(symbols=[self.symbol], time_frames=time_frames)
+            dc = self.future.data.get_data_collection(
+                symbols=[self.symbol], time_frames=time_frames
+            )
             self.preprocess(dc=dc)
 
         self.__df = self.__processed_df[self.__processed_df.index < timestamp]
         if self.__processed_interval_df is not None:
-            self.__interval_df = self.__processed_interval_df[self.__processed_interval_df.index < timestamp]
+            self.__interval_df = self.__processed_interval_df[
+                self.__processed_interval_df.index < timestamp
+            ]
 
     def close(self, directory: str) -> None:
         self.module.close()
@@ -171,12 +182,12 @@ class Strategy(Component, ABC):
         self.clear_state()
 
     def draw_candlestick_and_indicators_plot(
-            self,
-            dc: DataCollection,
-            position: Position,
-            interval: TimeFrame,
-            look_back: int,
-            look_ahead: int
+        self,
+        dc: DataCollection,
+        position: Position,
+        interval: TimeFrame,
+        look_back: int,
+        look_ahead: int,
     ) -> Tuple[plt.Figure, plt.Axes, pd.DataFrame]:
         entry_timestamp = position.entry_timestamp
         exit_timestamp = position.exit_timestamp or position.current_timestamp
@@ -184,8 +195,12 @@ class Strategy(Component, ABC):
         start_timestamp = entry_timestamp - look_back * int(interval)
         stop_timestamp = exit_timestamp + look_ahead * int(interval)
 
-        start_timestamp = floor_timestamp(timestamp=start_timestamp, time_frame=self.time_frame)
-        stop_timestamp = ceil_timestamp(timestamp=stop_timestamp, time_frame=self.time_frame)
+        start_timestamp = floor_timestamp(
+            timestamp=start_timestamp, time_frame=self.time_frame
+        )
+        stop_timestamp = ceil_timestamp(
+            timestamp=stop_timestamp, time_frame=self.time_frame
+        )
 
         # add indicators and crop dataframe based on timestamps
         df = dc.get_candles_df(symbol=self.symbol, time_frame=interval).copy()
@@ -201,7 +216,7 @@ class Strategy(Component, ABC):
             ncols=1,
             sharex=True,
             figsize=(20, 10),
-            gridspec_kw={'height_ratios': self.height_ratios}
+            gridspec_kw={"height_ratios": self.height_ratios},
         )
 
         # cast output of plt.subplots
@@ -210,7 +225,9 @@ class Strategy(Component, ABC):
         elif isinstance(axis, plt.Axes):
             axis = [axis]
         else:
-            raise RuntimeError("Something bad happened when try to cast output of plt.subplots method.")
+            raise RuntimeError(
+                "Something bad happened when try to cast output of plt.subplots method."
+            )
 
         # use first row for ohlc plot
         ohlc_ax: plt.Axes = axis[0]
@@ -218,7 +235,9 @@ class Strategy(Component, ABC):
         # draw candlestick subplot
         start_date = datetime.fromtimestamp(df.index[0])
         stop_date = datetime.fromtimestamp(df.index[-1])
-        title = "{} - {}\nFrom {} to {}".format(self.symbol, str(interval), start_date, stop_date)
+        title = "{} - {}\nFrom {} to {}".format(
+            self.symbol, str(interval), start_date, stop_date
+        )
         draw_candlestick_plot(ax=ohlc_ax, df=df)
         ohlc_ax.set_title(title)
         for tick in ohlc_ax.get_xticklabels():
@@ -240,10 +259,31 @@ class Strategy(Component, ABC):
 
         # draw prediction scatters
         ohlc_ax = axis[0]
-        size = 2 ** 12 // len(df)
-        ohlc_ax.scatter(x=udf.index.to_list(), y=udf.y, s=size, marker='o', c="g", label="Up Prediction")
-        ohlc_ax.scatter(x=ddf.index.to_list(), y=ddf.y, s=size, marker='o', c="r", label="Down Prediction")
-        ohlc_ax.scatter(x=ndf.index.to_list(), y=ndf.y, s=size, marker='o', c="gray", label="Nan Prediction")
+        size = 2**12 // len(df)
+        ohlc_ax.scatter(
+            x=udf.index.to_list(),
+            y=udf.y,
+            s=size,
+            marker="o",
+            c="g",
+            label="Up Prediction",
+        )
+        ohlc_ax.scatter(
+            x=ddf.index.to_list(),
+            y=ddf.y,
+            s=size,
+            marker="o",
+            c="r",
+            label="Down Prediction",
+        )
+        ohlc_ax.scatter(
+            x=ndf.index.to_list(),
+            y=ndf.y,
+            s=size,
+            marker="o",
+            c="gray",
+            label="Nan Prediction",
+        )
 
         # draw indicators
         ohlc_ax.plot(df.bmin, "y--", label="Backward Minimum (Buy Order Price)")

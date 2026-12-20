@@ -8,7 +8,9 @@ from ....utils.preprocess import remove_price_dependency, add_fractals
 
 
 class PreviousFractalsWithFundingRateFeatureTransform(FeatureTransform):
-    def __init__(self, symbol: str, time_frame: TimeFrame, dim_sequence: int, length: int = 5):
+    def __init__(
+        self, symbol: str, time_frame: TimeFrame, dim_sequence: int, length: int = 5
+    ):
         super().__init__(
             name="Previous Fractals With Funding Rate Feature Transform",
             short_name="PREFC2",
@@ -16,7 +18,7 @@ class PreviousFractalsWithFundingRateFeatureTransform(FeatureTransform):
             time_frame=time_frame,
             dim_sequence=dim_sequence,
             look_back=length * dim_sequence * 2,
-            features=["close", "rate", "volume", "trade"]
+            features=["close", "rate", "volume", "trade"],
         )
         self.__length: int = length
 
@@ -34,9 +36,9 @@ class PreviousFractalsWithFundingRateFeatureTransform(FeatureTransform):
         df["rate"] = df.rate.bfill()
 
         # backward cropping feature dataframe with timestamp and sequence length
-        df = df[df.index < timestamp].iloc[-self.look_back:]
+        df = df[df.index < timestamp].iloc[-self.look_back :]
         fdf = self.transform_df(df=df)
-        fdf = fdf.iloc[-self.dim_sequence:]
+        fdf = fdf.iloc[-self.dim_sequence :]
         fdf = fdf[self.features]
 
         if self.dim_sequence != len(fdf):

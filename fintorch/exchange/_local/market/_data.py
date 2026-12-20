@@ -10,11 +10,15 @@ from ....enum import MarketType, TimeFrame
 
 
 class LocalMarketData(MarketData):
-    def __init__(self, online_exchange: OnlineExchange, market_type: MarketType) -> None:
+    def __init__(
+        self, online_exchange: OnlineExchange, market_type: MarketType
+    ) -> None:
         super().__init__(market_type=market_type)
         self.__online_exchange: OnlineExchange = online_exchange
-        self.__online_market_data: OnlineMarketData = getattr(self.__online_exchange, str(self.market_type)).data
-        
+        self.__online_market_data: OnlineMarketData = getattr(
+            self.__online_exchange, str(self.market_type)
+        ).data
+
         self.__candles_df_dict: Dict[str, pd.DataFrame] = {}
 
     def get_current_timestamp(self) -> float:
@@ -42,25 +46,33 @@ class LocalMarketData(MarketData):
 
     def get_candles_dataframe(self, symbol: str, time_frame: TimeFrame) -> pd.DataFrame:
         key = (symbol, time_frame)
-        
+
         # key does not exist in candle_df_dict
         if key not in self.__candles_df_dict:
-            df = self.__online_market_data.update_base_candles_df(symbol=symbol, force_update=False)
-            df = self.__online_market_data.get_candles_dataframe(symbol=symbol, time_frame=time_frame)
+            df = self.__online_market_data.update_base_candles_df(
+                symbol=symbol, force_update=False
+            )
+            df = self.__online_market_data.get_candles_dataframe(
+                symbol=symbol, time_frame=time_frame
+            )
             self.__candles_df_dict[key] = df
 
         # timestamp does not exist in dataframe
         df = self.__candles_df_dict[key]
         if self.timestamp not in df.index:
-            df = self.__online_market_data.update_base_candles_df(symbol=symbol, force_update=False)
-            df = self.__online_market_data.get_candles_dataframe(symbol=symbol, time_frame=time_frame)
+            df = self.__online_market_data.update_base_candles_df(
+                symbol=symbol, force_update=False
+            )
+            df = self.__online_market_data.get_candles_dataframe(
+                symbol=symbol, time_frame=time_frame
+            )
             self.__candles_df_dict[key] = df
 
         df = self.__candles_df_dict[key]
         df = df[df.index < self.timestamp]
 
         return df
-    
+
     def clear_state_dict(self) -> None:
         super().clear_state_dict()
         self.__candles_df_dict.clear()

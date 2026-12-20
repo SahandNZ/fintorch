@@ -33,7 +33,11 @@ class Position:
 
     @property
     def entry_datetime(self) -> datetime:
-        return datetime.fromtimestamp(self.entry_timestamp) if self.entry_timestamp is not None else None
+        return (
+            datetime.fromtimestamp(self.entry_timestamp)
+            if self.entry_timestamp is not None
+            else None
+        )
 
     @property
     def is_opened(self) -> bool:
@@ -49,7 +53,11 @@ class Position:
 
     @property
     def exit_datetime(self) -> datetime:
-        return datetime.fromtimestamp(self.exit_timestamp) if self.exit_timestamp is not None else None
+        return (
+            datetime.fromtimestamp(self.exit_timestamp)
+            if self.exit_timestamp is not None
+            else None
+        )
 
     @property
     def duration(self) -> float:
@@ -63,14 +71,22 @@ class Position:
 
     @property
     def run_up_percentage(self) -> float:
-        best_met_price = self.highest_met_price if PositionSide.LONG == self.side else self.lowest_met_price
+        best_met_price = (
+            self.highest_met_price
+            if PositionSide.LONG == self.side
+            else self.lowest_met_price
+        )
         return self._calculate_pnl_percentage(exit_price=best_met_price)
 
     @property
     def draw_down_percentage(self) -> float:
-        worst_met_price = self.lowest_met_price if PositionSide.LONG == self.side else self.highest_met_price
+        worst_met_price = (
+            self.lowest_met_price
+            if PositionSide.LONG == self.side
+            else self.highest_met_price
+        )
         return abs(self._calculate_pnl_percentage(exit_price=worst_met_price))
-    
+
     @property
     def profit_rate(self) -> float:
         return round(self.profit_percentage / 100, 6)
@@ -95,11 +111,17 @@ class Position:
     def paid_fee(self, fee_percentage: float) -> Union[float, None]:
         if self.quantity is None:
             return None
-        exit_price = self.exit_price if self.exit_price is not None else self.current_price
-        return round(self.quantity * (self.entry_price + exit_price) * fee_percentage / 100, 2)
+        exit_price = (
+            self.exit_price if self.exit_price is not None else self.current_price
+        )
+        return round(
+            self.quantity * (self.entry_price + exit_price) * fee_percentage / 100, 2
+        )
 
     def _calculate_pnl_percentage(self, exit_price: float) -> float:
-        pnl_percentage = (exit_price / self.entry_price - 1) * int(self.side) * self.leverage * 100
+        pnl_percentage = (
+            (exit_price / self.entry_price - 1) * int(self.side) * self.leverage * 100
+        )
         return round(pnl_percentage, 2)
 
     def _calculate_pnl(self, percentage: float) -> Union[float, None]:
@@ -107,19 +129,30 @@ class Position:
             return round(self.margin * percentage / 100, 2)
 
     def __str__(self):
-        return (("Position {} {}\n"
-                 "\t- {:<32}{}\n"
-                 "\t- {:<32}{}\n"
-                 "\t- {:<32}{}\n"
-                 "\t- {:<32}{}\n"
-                 "\t- {:<32}{}\n"
-                 "\t- {:<32}{}\n"
-                 "\t- {:<32}{}\n"
-                 .format(self.symbol, str(self.side),
-                         "Leverage", self.leverage,
-                         "Quantity", self.quantity,
-                         "Entry Price", self.entry_price,
-                         "Entry Date", self.entry_datetime,
-                         "Exit Price", self.exit_price,
-                         "Exit Date", self.exit_datetime,
-                         "Profit Percentage", self.profit_percentage)))
+        return (
+            "Position {} {}\n"
+            "\t- {:<32}{}\n"
+            "\t- {:<32}{}\n"
+            "\t- {:<32}{}\n"
+            "\t- {:<32}{}\n"
+            "\t- {:<32}{}\n"
+            "\t- {:<32}{}\n"
+            "\t- {:<32}{}\n".format(
+                self.symbol,
+                str(self.side),
+                "Leverage",
+                self.leverage,
+                "Quantity",
+                self.quantity,
+                "Entry Price",
+                self.entry_price,
+                "Entry Date",
+                self.entry_datetime,
+                "Exit Price",
+                self.exit_price,
+                "Exit Date",
+                self.exit_datetime,
+                "Profit Percentage",
+                self.profit_percentage,
+            )
+        )
