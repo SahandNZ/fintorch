@@ -111,7 +111,7 @@ class LocalMarketTrade(MarketTrade):
         order.timestamp = self.timestamp
         order.status = OrderStatus.OPEN
 
-        if order.percentage < 0:
+        if order.percentage <= 0:
             raise RuntimeError("Percentage of order must be greater than zero.")
         if 100 < order.percentage:
             raise RuntimeError("Percentage of order must not exceed 100.")
@@ -269,7 +269,10 @@ class LocalMarketTrade(MarketTrade):
 
     def __handle_open_orders(self):
         for open_orders_dict in self.__symbol_to_open_orders_dict.values():
-            for order in open_orders_dict.copy().values():
+            for order in sorted(
+                open_orders_dict.copy().values(),
+                key=lambda item: not (item.reduce_only and item.type.is_stop),
+            ):
                 if order.id in open_orders_dict:
                     candle = self.__data.get_current_candle(
                         symbol=order.symbol, time_frame=self.__interval
@@ -323,7 +326,8 @@ class LocalMarketTrade(MarketTrade):
         # update order properties
         order.activated_timestamp = self.timestamp
         order.activated_price = round(
-            order.stop_price or current_candle.close, symbol_info.price_precision
+            order.stop_price if order.stop_price is not None else current_candle.open,
+            symbol_info.price_precision,
         )
 
         # TODO order percentage validation
@@ -339,7 +343,14 @@ class LocalMarketTrade(MarketTrade):
         # update order properties
         order.filled_timestamp = self.timestamp
         order.filled_price = round(
-            order.price or current_candle.close, symbol_info.price_precision
+            order.price
+            if order.price is not None
+            else (
+                order.stop_price
+                if order.stop_price is not None
+                else current_candle.open
+            ),
+            symbol_info.price_precision,
         )
         order.status = OrderStatus.FILLED
 

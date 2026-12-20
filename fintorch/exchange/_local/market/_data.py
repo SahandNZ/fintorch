@@ -69,7 +69,7 @@ class LocalMarketData(MarketData):
             self.__candles_df_dict[key] = df
 
         df = self.__candles_df_dict[key]
-        df = df[df.index < self.timestamp]
+        df = df[df.index + int(time_frame) <= self.timestamp]
 
         return df
 
