@@ -46,22 +46,24 @@ class FeatureTransform(Transform, ABC):
         raise NotImplementedError()
 
     def normalize_df(self, df: pd.DataFrame) -> pd.DataFrame:
-        zdf = (df - df.mean()) / df.std()
-        ndf = (zdf - zdf.min()) / (zdf.max() - zdf.min())
-
-        return ndf
+        span = df.max() - df.min()
+        return (df - df.min()) / span.replace(0, 1)
 
     def _transform_dc_to_sf(self, dc: DataCollection, timestamp: int) -> np.ndarray:
         df = dc.get_candles_df(symbol=self.symbol, time_frame=self.time_frame)
 
         # backward cropping feature dataframe with timestamp and sequence length
-        df = df[df.index < timestamp].iloc[-self.look_back:]
+        if not df.index.is_unique or not df.index.is_monotonic_increasing:
+            raise ValueError("Candle timestamps must be unique and increasing")
+        df = df[df.index < timestamp].iloc[-self.look_back:].copy()
+        if len(df) < self.dim_sequence:
+            return np.full((self.dim_sequence, self.dim_feature), np.nan)
         fdf = self.transform_df(df=df)
         fdf = fdf.iloc[-self.dim_sequence:]
         fdf = fdf[self.features]
 
         if self.dim_sequence != len(fdf):
-            return np.array((self.dim_sequence, self.dim_feature))
+            return np.full((self.dim_sequence, self.dim_feature), np.nan)
 
         ndf = self.normalize_df(df=fdf)
         sf = ndf.to_numpy()

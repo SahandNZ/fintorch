@@ -53,6 +53,10 @@ class Module(ABC):
         self.__model_kwargs: Dict[str, Any] = model_kwargs
 
         self.__dataset: Dataset = dataset
+        label = dataset.label_transform
+        horizon = (label.look_ahead + label.dim_sequence) * int(label.time_frame)
+        cross_validation_kwargs = dict(cross_validation_kwargs)
+        cross_validation_kwargs["purge_seconds"] = max(horizon, cross_validation_kwargs.get("purge_seconds", 0))
         self.__cross_validation = CrossValidation(time_frame=self.time_frame, **cross_validation_kwargs)
         self.__trainer: Trainer = Trainer(
             data_loader=DataLoader(**data_loader_kwargs),

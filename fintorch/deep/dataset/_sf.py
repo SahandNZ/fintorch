@@ -51,6 +51,15 @@ class SequenceFeatureDataset(Dataset):
 
         return x
 
+    def prepare_x(self, dc: DataCollection, timestamps: List[int]) -> None:
+        self.feature_transform.prepare_sf(dc=dc, timestamps=timestamps)
+
+    def load_x(self, timestamps: List[int]) -> torch.Tensor:
+        return torch.from_numpy(np.array(self.feature_transform.load_sf(timestamps=timestamps))).float()
+
+    def load_y(self, timestamps: List[int]) -> torch.Tensor:
+        return torch.from_numpy(np.array(self.label_transform.load_sf(timestamps=timestamps))).float()
+
     def load(self, timestamps: List[int]) -> Tuple[torch.Tensor, torch.Tensor]:
         features = self.feature_transform.load_sf(timestamps=timestamps)
         labels = self.label_transform.load_sf(timestamps=timestamps)

@@ -91,11 +91,11 @@ class LabelTransform(Transform, ABC):
 
     def _transform_df_to_sf(self, df: pd.DataFrame, timestamp: int) -> np.ndarray:
         # forward cropping label dataframe with timestamp and sequence length
-        ldf = df[timestamp <= self.df.index]
-        ldf = ldf.iloc[: self.dim_sequence]
+        expected = timestamp + np.arange(self.dim_sequence) * int(self.time_frame)
+        ldf = df.reindex(expected)
 
         # make sure there is enough time steps and there is no nan values
-        if self.dim_sequence != len(ldf):
+        if ldf.label.isna().any():
             return np.zeros((self.dim_sequence, self.dim_feature)) * np.nan
 
         # one hot encoding
