@@ -1,3 +1,4 @@
+import numpy as np
 import pandas as pd
 from matplotlib import pyplot as plt
 
@@ -21,7 +22,9 @@ class UpDownLabelTransform(LabelTransform):
         )
 
     def transform_df(self, df: pd.DataFrame) -> pd.DataFrame:
-        df["label"] = df.open <= df.close
+        df["label"] = np.where(
+            df[["open", "close"]].notna().all(axis=1), df.open <= df.close, np.nan
+        )
 
         return df
 

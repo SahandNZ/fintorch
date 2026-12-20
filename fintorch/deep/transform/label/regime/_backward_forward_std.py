@@ -33,8 +33,13 @@ class BackwardForwardStdLabelTransform(BackwardForwardLabelTransform):
             .std()
             .shift(-self.forward)
         )
-        df["trend"] = df["backward-forward-std"].mean() <= df["backward-forward-std"]
-        df["label"] = np.where(np.isnan(df["backward-forward-std"]), np.nan, df.trend)
+        threshold = (
+            df["backward-forward-std"].shift(self.forward + 1).expanding().mean()
+        )
+        df["trend"] = threshold <= df["backward-forward-std"]
+        df["label"] = np.where(
+            np.isnan(df["backward-forward-std"]) | threshold.isna(), np.nan, df.trend
+        )
 
         return df
 

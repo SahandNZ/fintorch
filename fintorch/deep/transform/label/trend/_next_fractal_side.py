@@ -32,7 +32,7 @@ class NextFractalSideLabelTransform(LabelTransform):
     def transform_df(self, df: pd.DataFrame) -> pd.DataFrame:
         df = add_fractals(df=df, length=self.length)
         df["up"] = np.where(df["is-fractal"], df["is-high-fractal"], np.nan)
-        df["label"] = df.up.bfill()
+        df["label"] = df.up.bfill(limit=self.length)
 
         return df
 

@@ -34,7 +34,9 @@ class BackwardForwardFftLabelTransform(BackwardForwardLabelTransform):
         return self.__muting_percentage
 
     def transform_df(self, df: pd.DataFrame) -> pd.DataFrame:
-        pass
+        raise NotImplementedError(
+            "Backward-forward FFT labels are experimental and incomplete"
+        )
 
     def _draw_lines(self, ohlc_ax: plt.Axes, df: pd.DataFrame) -> None:
         pass

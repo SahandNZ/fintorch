@@ -17,10 +17,10 @@ class BackwardForwardLabelTransform(LabelTransform, ABC):
         backward: int,
         forward: int,
         classes: list[str],
-        data_loader_kwargs: Dict[str, Any],
-        optimizer_kwargs: Dict[str, Any],
-        lr_scheduler_kwargs: Dict[str, Any],
-        trainer_kwargs: Dict[str, Any],
+        data_loader_kwargs: Dict[str, Any] = None,
+        optimizer_kwargs: Dict[str, Any] = None,
+        lr_scheduler_kwargs: Dict[str, Any] = None,
+        trainer_kwargs: Dict[str, Any] = None,
     ):
         super().__init__(
             name=name,

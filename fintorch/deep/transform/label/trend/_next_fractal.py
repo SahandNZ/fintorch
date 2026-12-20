@@ -31,7 +31,7 @@ class NextFractalLabelTransform(LabelTransform):
 
     def transform_df(self, df: pd.DataFrame) -> pd.DataFrame:
         df = add_fractals(df=df, length=self.length)
-        df["next-fractal"] = df.fractal.shift(-1).bfill()
+        df["next-fractal"] = df.fractal.shift(-1).bfill(limit=self.length)
         df["up"] = df.close <= df["next-fractal"]
         df["label"] = np.where(np.isnan(df["next-fractal"]), np.nan, df.up)
 
