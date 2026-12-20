@@ -124,17 +124,17 @@ class Fold:
     def __get_best_epoch(self, mode: str) -> Epoch:
         best_epoch = None
         for epoch in self.epochs:
-            if (
-                best_epoch is None
-                or best_epoch.compare(epoch, mode=mode, metric="loss")
-                and epoch.completed
+            if not epoch.completed or not np.isfinite(getattr(epoch, f"{mode}_loss")):
+                continue
+            if best_epoch is None or best_epoch.compare(
+                epoch, mode=mode, metric="loss"
             ):
                 best_epoch = epoch
 
         return best_epoch
 
     def __eq__(self, other):
-        return self.test_timestamps == other.test_timestamp
+        return isinstance(other, Fold) and self.test_timestamps == other.test_timestamps
 
     def __str__(self):
         elapsed_time = self.last_epoch.elapsed_time

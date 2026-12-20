@@ -17,8 +17,8 @@ class CE(Criterion):
         self, input: torch.Tensor, target: torch.Tensor, weight: torch.Tensor
     ) -> torch.Tensor:
         loss = F.cross_entropy(
-            input=input,
-            target=target,
+            input=input.reshape(-1, input.shape[-1]),
+            target=target.reshape(-1, target.shape[-1]),
             weight=weight,
             label_smoothing=self.label_smoothing,
             reduction=self.reduction,

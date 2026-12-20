@@ -147,6 +147,8 @@ class Trainer:
 
         # Evaluate the validation-selected checkpoint once on held-out data.
         selected = fold.best_val_epoch
+        if selected is None:
+            raise ValueError("No completed epoch has a finite validation loss")
         model.load_state_dict(selected.model_state_dict)
         yield from self.__epoch_test_step(dataset, model, fold, selected)
 

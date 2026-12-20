@@ -16,3 +16,31 @@ def test_cpu_forward_backward():
     model.eval()
     with torch.inference_mode():
         assert not model(x).requires_grad
+
+
+def test_cross_entropy_sequence_shape():
+    from fintorch.deep.criterion import CE, FocalCE
+
+    logits = torch.tensor([[[2.0, 0.0], [0.0, 2.0]]])
+    target = torch.tensor([[[1.0, 0.0], [0.0, 1.0]]])
+    expected = torch.log1p(torch.exp(torch.tensor(-2.0)))
+    assert torch.allclose(CE(0)(logits, target, torch.ones(2)), expected)
+    assert FocalCE(0)(logits, target, torch.ones(2)) < expected
+
+
+def test_checkpoint_selection_excludes_test_and_incomplete_epochs():
+    from fintorch.deep.status import Epoch, Fold
+
+    fold = Fold(0, [1], [2], [3])
+    for loss, test_loss, complete in [
+        (2.0, 0.1, True),
+        (1.0, 9.0, True),
+        (0.01, 0.01, False),
+    ]:
+        epoch = Epoch(len(fold.epochs), MSE())
+        epoch.val_batch_losses = [loss]
+        epoch.test_batch_losses = [test_loss]
+        epoch.completed = complete
+        fold.epochs.append(epoch)
+    assert fold.best_val_epoch is fold.epochs[1]
+    assert fold.best_test_epoch is fold.epochs[1]

@@ -9,13 +9,18 @@ class FocalCE(Criterion):
         self, label_smoothing: float, gamma: float = 2, reduction: str = "mean"
     ):
         super().__init__(
-            name="Focal CE", reduction=reduction, classification_criterion=True
+            name="Focal CE",
+            label_smoothing=label_smoothing,
+            reduction=reduction,
+            classification_criterion=True,
         )
         self.gamma: float = gamma
 
     def _forward(
         self, input: torch.Tensor, target: torch.Tensor, weight: torch.Tensor
     ) -> torch.Tensor:
+        input = input.reshape(-1, input.shape[-1])
+        target = target.reshape(-1, target.shape[-1])
         loss = F.cross_entropy(
             input=input,
             target=target,
@@ -25,7 +30,7 @@ class FocalCE(Criterion):
         )
 
         actual = torch.argmax(target, dim=-1)
-        p_t = input[range(len(input)), actual]
+        p_t = input.softmax(dim=-1).gather(1, actual.unsqueeze(1)).squeeze(1)
         loss = loss * ((1 - p_t) ** self.gamma)
 
         if "mean" == self.reduction:
