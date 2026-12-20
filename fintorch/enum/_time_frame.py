@@ -35,7 +35,7 @@ class TimeFrame(float, Enum):
 
     @staticmethod
     def upper(value: int):
-        last_index = None
+        last_index = -1
         for index, time_frame in enumerate(TimeFrame):
             if time_frame <= value:
                 last_index = index
@@ -50,7 +50,7 @@ class TimeFrame(float, Enum):
         day = hour // 24
         week = day // 7
 
-        if second < 0:
+        if second < 1:
             return f"{int(self.value * 1000)} Milli-Second" + (
                 "s" if 1 < self.value else ""
             )

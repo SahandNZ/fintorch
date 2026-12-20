@@ -17,11 +17,15 @@ def to_timestamp(date: Union[str, datetime]) -> int:
 
 
 def floor_timestamp(timestamp: int, time_frame: TimeFrame) -> int:
-    return math.floor(timestamp / int(time_frame)) * int(time_frame)
+    interval = float(time_frame)
+    result = math.floor(timestamp / interval) * interval
+    return int(result) if interval.is_integer() else result
 
 
 def ceil_timestamp(timestamp: int, time_frame: TimeFrame) -> int:
-    return math.ceil(timestamp / int(time_frame)) * int(time_frame)
+    interval = float(time_frame)
+    result = math.ceil(timestamp / interval) * interval
+    return int(result) if interval.is_integer() else result
 
 
 def create_timestamps(
