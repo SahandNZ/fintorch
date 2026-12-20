@@ -1,6 +1,7 @@
 import os
 import math
 import pickle
+from fintorch.utils.serialization import load_trusted_pickle
 import filelock
 from datetime import datetime
 from typing import Dict, Union
@@ -73,7 +74,7 @@ class Clock:
         path = os.path.join(directory, "clock.pkl")
         try:
             with open(path, "rb") as file:
-                state_dict = pickle.load(file)
+                state_dict = load_trusted_pickle(file)
         except (FileNotFoundError, EOFError, pickle.UnpicklingError):
             state_dict = {}
 

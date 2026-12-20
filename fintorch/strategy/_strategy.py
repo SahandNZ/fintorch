@@ -1,6 +1,7 @@
 import os
 import shutil
 import pickle
+from fintorch.utils.serialization import load_trusted_pickle
 from abc import ABC
 from datetime import datetime
 from typing import Union, List, Tuple, Dict
@@ -148,7 +149,7 @@ class Strategy(Component, ABC):
         try:
             path = os.path.join(directory, "strategy.pkl")
             with open(path, "rb") as file:
-                state_dict = pickle.load(file)
+                state_dict = load_trusted_pickle(file)
         except (FileNotFoundError, EOFError, pickle.UnpicklingError):
             state_dict = {}
 

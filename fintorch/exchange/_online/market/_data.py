@@ -1,6 +1,7 @@
 import os
 import time
 import pickle
+from fintorch.utils.serialization import load_trusted_pickle
 import filelock
 from datetime import datetime
 from typing import Dict, List
@@ -54,7 +55,7 @@ class OnlineMarketData(MarketData):
     def __load_symbols_info(self) -> Dict[str, SymbolInfo]:
         try:
             with open(self.__symbols_info_file_path, "rb") as file:
-                symbols_info_dict = pickle.load(file)
+                symbols_info_dict = load_trusted_pickle(file)
         except (FileNotFoundError, EOFError, pickle.UnpicklingError):
             symbols_info_dict = {}
 

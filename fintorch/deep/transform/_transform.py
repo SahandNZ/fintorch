@@ -1,5 +1,6 @@
 import os
 import pickle
+from fintorch.utils.serialization import load_trusted_pickle
 from abc import abstractmethod
 from datetime import datetime
 from typing import Dict, Generator, Union, List
@@ -96,7 +97,7 @@ class Transform(Component):
     def open(self, read_only: bool = False) -> None:
         try:
             with open(self.path, "rb") as file:
-                self.__timestamp_to_sf = pickle.load(file)
+                self.__timestamp_to_sf = load_trusted_pickle(file)
         except (FileNotFoundError, EOFError, pickle.UnpicklingError):
             self.__timestamp_to_sf = {}
 

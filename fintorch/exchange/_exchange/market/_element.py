@@ -1,4 +1,5 @@
 import pickle
+from fintorch.utils.serialization import load_trusted_pickle
 import filelock
 from abc import ABC
 from datetime import datetime
@@ -38,7 +39,7 @@ class MarketElement(ABC):
     def open(self, path: str):
         try:
             with open(path, "rb") as file:
-                state_dict = pickle.load(file)
+                state_dict = load_trusted_pickle(file)
         except (FileNotFoundError, EOFError, pickle.UnpicklingError):
             state_dict = {}
 

@@ -2,6 +2,7 @@ import copy
 import gc
 import os.path
 import pickle
+from fintorch.utils.serialization import load_trusted_pickle
 import time
 from abc import ABC
 from datetime import datetime
@@ -179,14 +180,14 @@ class Module(ABC):
         try:
             # with filelock.FileLock(self.folds_dict_path):
             with open(self.folds_dict_path, "rb") as file:
-                self.__folds_dict = pickle.load(file)
+                self.__folds_dict = load_trusted_pickle(file)
         except (FileNotFoundError, EOFError, pickle.UnpicklingError):
             self.__folds_dict = {}
 
         try:
             # with filelock.FileLock(self.y_hats_dict_path):
             with open(self.y_hats_dict_path, "rb") as file:
-                self.__y_hats_dict = pickle.load(file)
+                self.__y_hats_dict = load_trusted_pickle(file)
         except (FileNotFoundError, EOFError, pickle.UnpicklingError):
             self.__y_hats_dict = {}
 

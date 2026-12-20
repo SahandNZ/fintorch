@@ -22,6 +22,8 @@ class Unpickler(pickle.Unpickler):
 
     def find_class(self, module, name):
         if module == "torch.storage" and name == "_load_from_bytes":
-            return lambda b: torch.load(io.BytesIO(b), map_location=self.device)
+            return lambda b: torch.load(
+                io.BytesIO(b), map_location=self.device, weights_only=True
+            )
         else:
             return super().find_class(module, name)
