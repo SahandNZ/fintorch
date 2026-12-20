@@ -49,6 +49,10 @@ class JobQueue:
         if not self.scheduler.running:
             self.scheduler.start()
 
+    def shutdown(self, wait: bool = True):
+        if self.scheduler.running:
+            self.scheduler.shutdown(wait=wait)
+
     def run_once(
         self,
         callback: Callable,
@@ -65,7 +69,9 @@ class JobQueue:
             func=job.run,
             name=job.name,
             args=(self.__context, args, kwargs),
-            misfire_grace_time=int(misfire_grace_time),
+            misfire_grace_time=int(misfire_grace_time)
+            if misfire_grace_time is not None
+            else None,
         )
 
         return job
@@ -92,7 +98,9 @@ class JobQueue:
             trigger="interval",
             start_date=start_date,
             args=(self.__context, args, kwargs),
-            misfire_grace_time=int(misfire_grace_time),
+            misfire_grace_time=int(misfire_grace_time)
+            if misfire_grace_time is not None
+            else None,
         )
 
         return job
