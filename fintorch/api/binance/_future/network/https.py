@@ -12,30 +12,42 @@ from ...._api.network import Https
 
 
 class BinanceFutureHttps(Https):
-    def __init__(self, api_key: str = None, secret_key: str = None, proxies: Dict[str, str] = None):
-        super().__init__(base_url='https://fapi.binance.com', proxies=proxies)
+    def __init__(
+        self,
+        api_key: str = None,
+        secret_key: str = None,
+        proxies: Dict[str, str] = None,
+    ):
+        super().__init__(base_url="https://fapi.binance.com", proxies=proxies)
         self.__api_key: str = api_key
         self.__secret_key: str = secret_key
 
     def sign(self, method: str, endpoint: str, params: Dict, request_time: int) -> str:
         to_sign = parse.urlencode(params)
-        return hmac.new(self.__secret_key.encode(), msg=to_sign.encode(), digestmod=hashlib.sha256).hexdigest()
+        return hmac.new(
+            self.__secret_key.encode(), msg=to_sign.encode(), digestmod=hashlib.sha256
+        ).hexdigest()
 
-    def prepare(self, method: str, endpoint: str, params: Dict, sign: bool) -> Tuple[Dict, Dict, Dict]:
+    def prepare(
+        self, method: str, endpoint: str, params: Dict, sign: bool
+    ) -> Tuple[Dict, Dict, Dict]:
         request_time = int(datetime.now().timestamp() * 1000)
         headers = {"X-MBX-APIKEY": self.__api_key}
-        params = params if params is not None else {}
+        params = dict(params or {})
         params["timestamp"] = request_time
         if sign:
-            params["signature"] = self.sign(method=method, endpoint=endpoint, params=params, request_time=request_time)
+            params["signature"] = self.sign(
+                method=method,
+                endpoint=endpoint,
+                params=params,
+                request_time=request_time,
+            )
 
         return headers, params, {}
 
     def parse(self, response: Response):
-        if 200 != response.status_code:
-            raise BinanceFutureHttpsException(response.text)
-        elif 400 == response.status_code:
-            response_map = json.loads(response.text)
-            raise BinanceFutureHttpsException(f"Code: {response_map['code']}, Message: {response_map['msg']}")
-        else:
-            return json.loads(response.text)
+        if response.status_code != 200:
+            raise BinanceFutureHttpsException(
+                f"Binance HTTP status {response.status_code}"
+            )
+        return json.loads(response.text)

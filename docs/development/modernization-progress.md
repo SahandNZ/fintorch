@@ -14,3 +14,6 @@ Baseline: master at `799f469`, clean working tree, version 0.3.4, 235 Python fil
 - Baseline installation attempt started in `/tmp/fintorch-modernization-venv`.
 - Remaining: complete module-by-module review, test coverage, benchmarks, history scanning, builds and example validation.
 - Ownership and distribution authorization remain unresolved. Preserve Finbright metadata and existing research.
+
+- Tested: Python 3.11.6 / macOS x86_64 compatibility environment with torch 2.2.2, NumPy 1.26.0 and pandas 2.1.1 installed. Original torch 2.3.1 has no matching Intel macOS wheel. Original package installation remains blocked pending platform-specific dependency metadata.
+- Tested: six mocked network regression tests passed (TLS options, shutdown, timeout, retry and signing). Certificate errors are not retried; HTTP response bodies are closed and server error text is excluded from exceptions.

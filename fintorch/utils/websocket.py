@@ -1,11 +1,15 @@
 import copy
 import ssl
 import time
-from threading import Lock, Thread
+from threading import Event, Lock, Thread, current_thread
+import logging
 from typing import List, Dict, Callable, Any
 from urllib.parse import urlparse
 
 import websocket
+
+
+logger = logging.getLogger(__name__)
 
 
 class Websocket:
@@ -14,7 +18,7 @@ class Websocket:
         self._on_message: Callable[[str], Any] = on_message
         self._socks5 = urlparse(socks5) if socks5 is not None else None
 
-        self._ssl_opt = {"cert_reqs": ssl.CERT_NONE}
+        self._ssl_opt = {"cert_reqs": ssl.CERT_REQUIRED, "check_hostname": True}
         if self._socks5 is None:
             self._proxy_params: Dict = {}
         else:
@@ -22,10 +26,11 @@ class Websocket:
                 "proxy_type": "socks5",
                 "http_proxy_host": self._socks5.hostname,
                 "http_proxy_port": self._socks5.port,
-                "http_proxy_auth": (self._socks5.username, self._socks5.password)
+                "http_proxy_auth": (self._socks5.username, self._socks5.password),
             }
 
-        self._ws = websocket.WebSocket(sslopt=self._ssl_opt)
+        self._ws = websocket.WebSocket(sslopt=self._ssl_opt, timeout=5)
+        self._stop = Event()
         self._send_history: List[str] = []
         self._send_buffer: List[str] = []
 
@@ -41,13 +46,25 @@ class Websocket:
             self._send_history.append(payload)
             self._send_buffer.append(payload)
 
+    def close(self):
+        """Stop workers and release the connection."""
+        self._stop.set()
+        self._ws.shutdown()
+        self.join()
+        self._ws.shutdown()
+
     def join(self):
-        self._send_thread.join()
-        self._recv_thread.join()
+        for worker in (self._send_thread, self._recv_thread):
+            if worker is not current_thread():
+                worker.join()
 
     def _connect(self):
         with self._send_lock:
-            if not self._ws.connected and 0 < len(self._send_history):
+            if (
+                not self._stop.is_set()
+                and not self._ws.connected
+                and self._send_history
+            ):
                 self._ws.connect(self._url, **self._proxy_params)
                 self._send_buffer = copy.deepcopy(self._send_history)
 
@@ -65,16 +82,18 @@ class Websocket:
                 self._on_message(message)
 
     def _send_loop(self):
-        while True:
+        while not self._stop.wait(0.05):
             try:
                 self._connect()
                 self._send()
             except Exception as e:
-                print("send", e)
+                logger.warning("WebSocket send failed (%s)", type(e).__name__)
+                self._stop.wait(1)
 
     def _recv_loop(self):
-        while True:
+        while not self._stop.wait(0.05):
             try:
                 self._recv()
             except Exception as e:
-                print("recv:", e)
+                logger.warning("WebSocket receive failed (%s)", type(e).__name__)
+                self._stop.wait(1)
