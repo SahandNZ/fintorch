@@ -192,8 +192,14 @@ class Trainer:
         drop_nan = "test" == mode or "val" == mode
         timestamps = getattr(fold, f"{mode}_timestamps")
         iterator = self.data_loader(
-            dataset=dataset, timestamps=timestamps, drop_nan=drop_nan, shuffle=shuffle
+            dataset=dataset,
+            timestamps=timestamps,
+            drop_nan=drop_nan,
+            shuffle=shuffle,
+            weight=None if optimize else self._training_weight,
         )
+        if optimize:
+            self._training_weight = self.data_loader.weight
         setattr(epoch, f"{mode}_batch_count", self.data_loader.batch_count)
 
         try:
@@ -216,9 +222,7 @@ class Trainer:
                 )
                 batch_actual = torch.argmax(batch_y, dim=-1)
                 batch_prediction = torch.argmax(batch_y_hat.detach(), dim=-1)
-                batch_accuracy = (
-                    (batch_actual == batch_prediction).sum() / len(batch_actual) * 100
-                )
+                batch_accuracy = (batch_actual == batch_prediction).float().mean() * 100
 
                 getattr(epoch, f"{mode}_batch_times").append(time.time() - start_time)
                 getattr(epoch, f"{mode}_batch_losses").append(

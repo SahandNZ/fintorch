@@ -13,6 +13,12 @@ from ..utils.hash import static_hash
 
 class DataLoader:
     def __init__(self, batch_size: int = None, batch_count: int = None):
+        if (batch_size is None) == (batch_count is None) or (
+            batch_size or batch_count or 0
+        ) <= 0:
+            raise ValueError("Specify one positive batch_size or batch_count")
+        self._configured_size = batch_size
+        self._configured_count = batch_count
         self.__batch_size: int = batch_size
         self.__batch_count: int = batch_count
 
@@ -59,16 +65,20 @@ class DataLoader:
         return self.__static_hash
 
     def __call__(
-        self, dataset: Dataset, timestamps: List[int], drop_nan: bool, shuffle: bool
+        self,
+        dataset: Dataset,
+        timestamps: List[int],
+        drop_nan: bool,
+        shuffle: bool,
+        weight: torch.Tensor = None,
     ) -> Iterator:
         self.__dataset = dataset
         self.__timestamps = copy.deepcopy(timestamps)
-        self.__batch_count = self.batch_count or math.ceil(
-            len(timestamps) / self.batch_size
+        self.__batch_size = self._configured_size or max(
+            1, math.ceil(len(timestamps) / self._configured_count)
         )
-        self.__batch_size = self.batch_size or math.ceil(
-            len(timestamps) / self.batch_count
-        )
+        self.__batch_count = math.ceil(len(timestamps) / self.__batch_size)
+        self._provided_weight = weight
         self.__drop_nan = drop_nan
         self.__shuffle = shuffle
 
@@ -76,14 +86,21 @@ class DataLoader:
 
     def __iter__(self):
         self.__index = -1
-        y = self.dataset.load_y(timestamps=self.timestamps)
-        y = y[~torch.any(y.isnan(), dim=1)]
-        self.__weight = len(y) / (2 * torch.clip(y.sum(dim=0), min=0.1, max=0.9))
+        self.__weight = self._provided_weight
+        if self.__weight is None and self.timestamps:
+            y = self.dataset.load_y(timestamps=self.timestamps)
+            y = y.reshape(-1, y.shape[-1])
+            y = y[torch.isfinite(y).all(dim=-1)]
+            self.__weight = len(y) / (y.shape[-1] * y.sum(dim=0).clamp_min(1))
 
         if self.shuffle:
             random.shuffle(self.timestamps)
 
         return self
+
+    @property
+    def weight(self):
+        return self.__weight
 
     def __next__(self) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         self.__index += 1
@@ -96,7 +113,9 @@ class DataLoader:
 
             if 0 < len(batch_x) and 0 < len(batch_y):
                 if self.drop_nan:
-                    indices = ~torch.any(batch_y.squeeze(1).isnan(), dim=1)
+                    indices = torch.isfinite(batch_y).flatten(1).all(
+                        dim=1
+                    ) & torch.isfinite(batch_x).flatten(1).all(dim=1)
                     batch_x, batch_y = batch_x[indices], batch_y[indices]
 
                 if len(batch_x) != len(batch_y):
