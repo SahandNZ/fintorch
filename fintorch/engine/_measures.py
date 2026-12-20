@@ -128,7 +128,7 @@ class Measures:
             draw_down_duration = (position_exit_timestamp - maximum_equity_timestamp) / self.strategy.time_frame
             maximum_draw_down_duration = max(maximum_draw_down_duration, draw_down_duration)
 
-            equity = round(equity + position.profit, 2)
+            equity = round(equity + position.profit - position.paid_fee(self.fee_percentage), 2)
             maximum_equity = max(maximum_equity, equity)
             if equity == maximum_equity:
                 maximum_equity_timestamp = position.entry_timestamp
@@ -234,7 +234,7 @@ class Measures:
 
     @property
     def equity_series(self) -> List[float]:
-        return list(self.initial_capital + np.cumsum(self.profits))
+        return list(self.initial_capital + np.cumsum(self.profits - self.paid_fees))
 
     @property
     def buy_and_hold_series(self) -> List[float]:
@@ -246,7 +246,7 @@ class Measures:
         series = []
         for position in self.positions:
             draw_down = round(maximum_equity - equity + abs(position.draw_down), 2)
-            equity = round(equity + position.profit, 2)
+            equity = round(equity + position.profit - position.paid_fee(self.fee_percentage), 2)
             maximum_equity = max(maximum_equity, equity)
 
             series.append(draw_down)

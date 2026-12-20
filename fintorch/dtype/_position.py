@@ -37,7 +37,7 @@ class Position:
 
     @property
     def is_opened(self) -> bool:
-        return 0 < self.entry_percentage
+        return self.entry_percentage is not None and 0 < self.entry_percentage
 
     @property
     def is_closed(self) -> bool:
@@ -93,7 +93,10 @@ class Position:
         return self._calculate_pnl(percentage=self.draw_down_percentage)
 
     def paid_fee(self, fee_percentage: float) -> Union[float, None]:
-        return self._calculate_pnl(percentage=fee_percentage * 2)
+        if self.quantity is None:
+            return None
+        exit_price = self.exit_price if self.exit_price is not None else self.current_price
+        return round(self.quantity * (self.entry_price + exit_price) * fee_percentage / 100, 2)
 
     def _calculate_pnl_percentage(self, exit_price: float) -> float:
         pnl_percentage = (exit_price / self.entry_price - 1) * int(self.side) * self.leverage * 100
